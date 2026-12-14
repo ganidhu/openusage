@@ -14,6 +14,13 @@ struct ProviderSnapshot: Hashable, Sendable, Codable {
     var resetGrants: ClaudeResetGrantStatus?
     var notice: String?
     var refreshedAt: Date
+    /// The reading's per-day history, kept for sync but out of the persisted cache: a restored snapshot
+    /// is replaced by a refresh before it syncs, and keeping 30 days of rows in the cache buys nothing.
+    var usageHistory: UsageHistory?
+
+    enum CodingKeys: String, CodingKey {
+        case providerID, displayName, antigravityProfileID, plan, lines, usageBreakdowns, lineTitles, resetGrants, notice, refreshedAt
+    }
 
     init(
         providerID: String,

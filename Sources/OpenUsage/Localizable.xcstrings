@@ -1393,6 +1393,36 @@
         }
       }
     },
+    "GAK sign-in expired. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GAK 登录已过期，请重试。"
+          }
+        }
+      }
+    },
+    "GAK sign-in failed. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GAK 登录失败，请重试。"
+          }
+        }
+      }
+    },
+    "GAK sign-in was denied." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GAK 登录被拒绝。"
+          }
+        }
+      }
+    },
     "Gemini 5h" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2122,6 +2152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开浏览器"
+          }
+        }
+      }
+    },
+    "Open GAK…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 GAK…"
           }
         }
       }
@@ -3096,12 +3136,32 @@
         }
       }
     },
+    "Sign In with GAK…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 GAK 登录…"
+          }
+        }
+      }
+    },
     "Sign In with GitHub" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 GitHub 账户登录"
+          }
+        }
+      }
+    },
+    "Sign Out" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出登录"
           }
         }
       }
@@ -3142,6 +3202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请在浏览器中使用 Google 账户登录，然后在此处粘贴授权码或重定向网址。"
+          }
+        }
+      }
+    },
+    "Sign-in Code" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录代码"
           }
         }
       }
@@ -3202,6 +3272,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登录已取消。"
+          }
+        }
+      }
+    },
+    "Signed In As" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录身份"
           }
         }
       }
@@ -3268,6 +3348,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "状态页面"
+          }
+        }
+      }
+    },
+    "Sync" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
+        }
+      }
+    },
+    "Sync failed with HTTP %lld." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步失败，HTTP 错误 %lld。"
+          }
+        }
+      }
+    },
+    "Sync to Web" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步到网页"
+          }
+        }
+      }
+    },
+    "Synced %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已同步 %@"
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步…"
           }
         }
       }

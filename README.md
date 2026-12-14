@@ -55,6 +55,9 @@ files, or logs. See [Accounts](docs/accounts.md). Coming from 0.7.x? See
 
 ## Features
 
+- **Web sync.** Sign in with a GAK account in Settings → Sync and every refresh pushes usage to your
+  own backend in `backend/` — a Supabase edge function plus a small web dashboard — so you can read
+  your limits anywhere. Off by default; the app never sends usage anywhere you didn't sign in to.
 - **Menu bar.** Show up to three accounts by default. The [starting readings](docs/menu-bar.md#what-appears)
   follow your plan. For example, a Claude account with only Weekly shows Weekly on its own.
   Change **Max Accounts Shown** or **Show Priority Only** in [Settings → Display](docs/settings.md#menu-bar).

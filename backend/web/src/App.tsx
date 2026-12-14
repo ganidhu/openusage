@@ -1,0 +1,191 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { beginSignIn, completeSignIn, currentSession, signOut, type Session } from "./auth";
+import { fetchHistory, fetchLatest, type Account, type Device, type UsageDayRow } from "./api";
+import { MetricLineView } from "./components/MetricLineView";
+import { HistoryChart } from "./components/HistoryChart";
+import { demoAccounts, demoDevices, demoHistory } from "./demo";
+
+function timeAgo(iso: string): string {
+  const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return `${Math.floor(seconds / 86400)}d ago`;
+}
+
+const PROVIDER_NAMES: Record<string, string> = {
+  claude: "Claude",
+  codex: "ChatGPT",
+  opencode: "OpenCode",
+  opencodeGo: "OpenCode",
+  cursor: "Cursor",
+  amp: "Amp",
+  copilot: "Copilot",
+  devin: "Devin",
+  grok: "Grok",
+  muse: "Muse",
+  ollama: "Ollama",
+  openrouter: "OpenRouter",
+  zai: "Z.ai",
+  antigravity: "Antigravity",
+};
+
+function AccountCard({ account, history }: { account: Account; history: UsageDayRow[] }) {
+  const rows = history.filter((row) => row.account_key === account.account_key);
+  const refreshed = account.snapshot?.refreshed_at ?? account.updated_at;
+  return (
+    <div className="card">
+      <div className="card-head">
+        <span className="name">{account.display_name}</span>
+        {account.plan && <span className="plan">{account.plan}</span>}
+      </div>
+      <div className="meta">
+        {PROVIDER_NAMES[account.provider_kind] ?? account.provider_kind} · updated {timeAgo(refreshed)}
+      </div>
+      {(account.snapshot?.lines ?? []).map((line, index) => (
+        <MetricLineView key={`${line.label}-${index}`} line={line} />
+      ))}
+      {rows.length > 0 && <HistoryChart rows={rows} />}
+    </div>
+  );
+}
+
+const demoMode = new URLSearchParams(window.location.search).has("demo");
+
+export default function App() {
+  const [session, setSession] = useState<Session | null>(demoMode ? { accessToken: "demo", scope: "" } : currentSession());
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [devices, setDevices] = useState<Device[]>([]);
+  const [history, setHistory] = useState<UsageDayRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [signingIn, setSigningIn] = useState(false);
+
+  useEffect(() => {
+    if (demoMode) {
+      setAccounts(demoAccounts);
+      setDevices(demoDevices);
+      setHistory(demoHistory);
+      setLoading(false);
+      return;
+    }
+    completeSignIn()
+      .then((established) => {
+        if (established) setSession(established);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const load = useCallback(
+    async (token: string) => {
+      try {
+        setError(null);
+        const [latest, historyResult] = await Promise.all([fetchLatest(token), fetchHistory(token, 30)]);
+        setAccounts(latest.accounts);
+        setDevices(latest.devices);
+        setHistory(historyResult.days);
+      } catch (err) {
+        if (err instanceof Error && err.message === "unauthorized") {
+          signOut();
+          setSession(null);
+          return;
+        }
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!session || demoMode) return;
+    void load(session.accessToken);
+    const interval = setInterval(() => void load(session.accessToken), 60_000);
+    return () => clearInterval(interval);
+  }, [session, load]);
+
+  const grouped = useMemo(() => {
+    const groups = new Map<string, Account[]>();
+    for (const account of accounts) {
+      const key = account.device_id;
+      groups.set(key, [...(groups.get(key) ?? []), account]);
+    }
+    return [...groups.entries()].map(([deviceId, rows]) => ({
+      device: devices.find((d) => d.device_id === deviceId),
+      deviceId,
+      rows,
+    }));
+  }, [accounts, devices]);
+
+  if (loading) return <div className="spinner">Loading…</div>;
+
+  if (!session) {
+    return (
+      <div className="signin">
+        <h2>OpenUsage</h2>
+        <p>Sign in with your GAK account to see your AI usage limits from every Mac running OpenUsage.</p>
+        {error && <div className="error-banner">{error}</div>}
+        <button
+          className="primary"
+          disabled={signingIn}
+          onClick={() => {
+            setSigningIn(true);
+            void beginSignIn().catch((err) => {
+              setError(err instanceof Error ? err.message : String(err));
+              setSigningIn(false);
+            });
+          }}
+        >
+          Sign in with GAK
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <header>
+        <div>
+          <h1>
+            OpenUsage
+            <span className="subtitle">web sync</span>
+          </h1>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span className="refresh-note">refreshes every minute</span>
+          <button onClick={() => void load(session.accessToken)}>Refresh</button>
+          <button
+            onClick={() => {
+              signOut();
+              setSession(null);
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main>
+        {error && <div className="error-banner">{error}</div>}
+        {accounts.length === 0 && !error && (
+          <div className="empty-state">
+            Nothing here yet.
+            <br />
+            Open OpenUsage on your Mac, sign in to Sync in Settings, and your usage shows up here.
+          </div>
+        )}
+        {grouped.map(({ device, deviceId, rows }) => (
+          <section key={deviceId}>
+            <div className="section-title">
+              {device?.name ?? "Unknown device"} · last seen {device ? timeAgo(device.last_seen_at) : "—"}
+            </div>
+            <div className="grid">
+              {rows.map((account) => (
+                <AccountCard key={account.account_key} account={account} history={history} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </main>
+    </>
+  );
+}
