@@ -128,6 +128,25 @@ final class OpenCodeProviderTests: XCTestCase {
         XCTAssertEqual(export.headers["x-org-id"], "wrk_01")
     }
 
+    func testAnEmptyUsageExportStillReadsItsRangesAsZero() async throws {
+        let now = try XCTUnwrap(OpenUsageISO8601.date(from: "2026-11-24T12:00:00Z"))
+        let (runtime, _) = try runtime(.apiKey("key"), now: { now }) { request in
+            switch request.url.path {
+            case OpenCodeUsageClient.usageURL.path: return .json(ProviderFixtures.openCodeUsage)
+            case OpenCodeUsageClient.usageExportURL.path:
+                return .json("day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd\r\n")
+            default: return .status(404)
+            }
+        }
+
+        let snapshot = try await runtime.refresh().get()
+
+        XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly", "Today", "Yesterday", "Last 30 Days"])
+        XCTAssertEqual(snapshot.lines[3], .values(label: "Today", values: [
+            MetricValue(number: 0, kind: .dollars), MetricValue(number: 0, kind: .count, englishLabel: "tokens")
+        ]))
+    }
+
     func testAKeyWithoutUsageReadKeepsItsCapsAndHidesHistory() async throws {
         let (runtime, _) = try runtime(.apiKey("key")) { request in
             switch request.url.path {
@@ -137,10 +156,18 @@ final class OpenCodeProviderTests: XCTestCase {
             default: return .status(404)
             }
         }
+        let store = WidgetDataStore.forTesting([runtime], defaults: isolatedDefaults())
 
-        let snapshot = try await runtime.refresh().get()
+        await store.refreshAll()
 
-        XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly"])
+        for key in ["session", "weekly", "monthly"] {
+            let descriptor = try XCTUnwrap(runtime.widgetDescriptors.first { $0.key == key })
+            XCTAssertTrue(store.data(for: descriptor).hasData, key)
+        }
+        for key in ["today", "yesterday", "last30"] {
+            let descriptor = try XCTUnwrap(runtime.widgetDescriptors.first { $0.key == key })
+            XCTAssertFalse(store.data(for: descriptor).hasData, key)
+        }
     }
 
     func testAnAPIKeyAccountCanRotateItsKeyThenSignInAsTheSameAccount() async throws {

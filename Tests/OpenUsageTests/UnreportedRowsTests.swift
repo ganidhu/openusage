@@ -20,6 +20,10 @@ final class UnreportedRowsTests: XCTestCase {
             for descriptor in runtime.widgetDescriptors {
                 guard case .window = descriptor.historyRow else { continue }
                 let data = store.data(for: descriptor)
+                if descriptor.hidesUnreadHistory {
+                    XCTAssertFalse(data.hasData, descriptor.kindScopedKey)
+                    continue
+                }
                 XCTAssertTrue(data.hasData, descriptor.kindScopedKey)
                 shown[descriptor.kindScopedKey] = data.unboundedDetail
             }
@@ -28,7 +32,6 @@ final class UnreportedRowsTests: XCTestCase {
             "codex.today": "0 tokens", "codex.yesterday": "0 tokens", "codex.last30": "0 tokens",
             "cursor.today": "$0 · 0 tokens", "cursor.yesterday": "$0 · 0 tokens", "cursor.last30": "$0 · 0 tokens",
             "ollama.today": "$0 · 0 tokens", "ollama.yesterday": "$0 · 0 tokens", "ollama.last30": "$0 · 0 tokens",
-            "opencode.today": "$0 · 0 tokens", "opencode.yesterday": "$0 · 0 tokens", "opencode.last30": "$0 · 0 tokens",
             "openrouter.today": "$0", "openrouter.yesterday": "$0", "openrouter.week": "$0",
             "openrouter.month": "$0", "openrouter.prior30": "$0",
         ])
