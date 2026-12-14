@@ -338,9 +338,10 @@ final class AccountProviderRuntime: ProviderRuntime {
     private func refreshCapy(_ credential: AccountCredential) async throws -> ProviderUsage {
         guard case .apiKey(let key) = credential else { throw ProviderError.invalidResponse }
         let client = CapyUsageClient(http: http)
-        // The series read validates the key: a project-scoped key reads usage but not the balance.
+        // Only a 401 is a dead key: a project-scoped key is answered 403 here because it reads
+        // usage but not the balance, so its account simply goes without the balance line.
         let balance = try await client.fetchBalance(apiKey: key)
-        if ProviderError.isAuthFailure(balance) { throw ProviderError.failed(balance) }
+        if balance.statusCode == 401 { throw ProviderError.signInExpired(.capy) }
         let lines = balance.isSuccess ? CapyUsageMapper.balanceLines(balance.body) : []
         var usage = ProviderUsage(plan: nil, lines: lines)
         usage.history = await refreshHistory(using: CapyHistorySource(client: client, apiKey: key, accountID: account.cardID))

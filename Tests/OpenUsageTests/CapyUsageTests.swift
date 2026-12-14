@@ -72,4 +72,36 @@ final class CapyUsageTests: XCTestCase {
         let days = try XCTUnwrap(CapyHistorySource.days(response.body, calendar: .utc))
         XCTAssertEqual(days.count, 2)
     }
+
+
+
+    @MainActor
+    func testAProjectScopedKeyRefreshesWithoutTheBalanceLine() async throws {
+        let http = RoutingHTTPClient { request in
+            if request.url.path.hasSuffix("/api/v1/usage/balance") { return .status(403) }
+            return .json(Self.seriesBody(items: Self.llmRow(day: "2026-11-30", model: "gpt-5.5", billed: 2.0, input: 20, output: 10)))
+        }
+        let runtime = Self.makeRuntime(http: http)
+        let snapshot = try await runtime.refresh().get()
+        XCTAssertNil(snapshot.line(label: "Credit Balance"), "a 403 balance means no balance line, not a failure")
+        XCTAssertNotNil(snapshot.line(label: "Last 30 Days"), "usage history still shows")
+    }
+
+    @MainActor
+    func testADeadKeyStillFailsTheRefresh() async throws {
+        let http = RoutingHTTPClient { _ in .status(401) }
+        let runtime = Self.makeRuntime(http: http)
+        switch await runtime.refresh() {
+        case .success: XCTFail("a 401 balance is a dead key")
+        case .failure: break
+        }
+    }
+
+    @MainActor
+    private static func makeRuntime(http: RoutingHTTPClient) -> AccountProviderRuntime {
+        let account = Account(kind: .capy, label: "Work")
+        let vault = InMemoryCredentialVault()
+        try? vault.save(.apiKey("key"), for: account.id)
+        return AccountProviderRuntime(account: account, vault: vault, http: http)
+    }
 }
