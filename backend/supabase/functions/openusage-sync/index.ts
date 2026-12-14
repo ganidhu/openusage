@@ -13,34 +13,47 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-type GakIdentity = { userId: string; name?: string | null; email?: string | null };
+type GakIdentity = { userId: string; name?: string | null; email?: string | null; verified: "session" | "userinfo" };
 
-// A device-flow token verifies through /v1/app/session with its client binding; a web OIDC token
-// has no binding and verifies through userinfo. Try both, preferring the stricter app session.
+class UpstreamError extends Error {}
+
+// A device-flow token verifies through /v1/app/session with its client binding, which proves GAK
+// issued it to OpenUsage. A web OIDC token has no binding and verifies through userinfo only, so
+// it is accepted for reads but never for writes: any other GAK client could present one.
+// Network failures and 5xx answers from GAK throw UpstreamError instead of reading as a revoked
+// token, so an outage never signs clients out.
 async function verifyGakToken(token: string, clientId: string | null): Promise<GakIdentity | null> {
   if (clientId) {
+    let res: Response;
     try {
-      const res = await fetch(`${GAK_BASE}/v1/app/session`, {
+      res = await fetch(`${GAK_BASE}/v1/app/session`, {
         headers: { Authorization: `Bearer ${token}`, "X-GAK-Client-ID": clientId },
       });
-      if (res.ok) {
-        const body = await res.json();
-        if (body?.ok && body.user?.id) {
-          return { userId: body.user.id, name: body.user.name ?? null, email: body.user.email ?? null };
-        }
-      }
-    } catch { /* fall through to userinfo */ }
-  }
-  try {
-    const res = await fetch(`${GAK_BASE}/api/auth/oauth2/userinfo`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    } catch (error) {
+      throw new UpstreamError(`gak session unreachable: ${error}`);
+    }
+    if (res.status >= 500) throw new UpstreamError(`gak session ${res.status}`);
     if (res.ok) {
       const body = await res.json();
-      const id = body?.sub ?? body?.id;
-      if (id) return { userId: String(id), name: body.name ?? null, email: body.email ?? null };
+      if (body?.ok && body.user?.id) {
+        return { userId: body.user.id, name: body.user.name ?? null, email: body.user.email ?? null, verified: "session" };
+      }
     }
-  } catch { /* invalid token */ }
+  }
+  let res: Response;
+  try {
+    res = await fetch(`${GAK_BASE}/api/auth/oauth2/userinfo`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    throw new UpstreamError(`gak userinfo unreachable: ${error}`);
+  }
+  if (res.status >= 500) throw new UpstreamError(`gak userinfo ${res.status}`);
+  if (res.ok) {
+    const body = await res.json();
+    const id = body?.sub ?? body?.id;
+    if (id) return { userId: String(id), name: body.name ?? null, email: body.email ?? null, verified: "userinfo" };
+  }
   return null;
 }
 
@@ -198,7 +211,13 @@ async function route(req: Request): Promise<Response> {
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "").trim();
   if (!token) return json({ ok: false, error: "unauthorized" }, 401);
   const clientId = (req.headers.get("x-gak-client-id") ?? "").trim() || null;
-  const identity = await verifyGakToken(token, clientId);
+  let identity: GakIdentity | null;
+  try {
+    identity = await verifyGakToken(token, clientId);
+  } catch (error) {
+    if (error instanceof UpstreamError) return json({ ok: false, error: "identity_upstream_unavailable" }, 503);
+    throw error;
+  }
   if (!identity) return json({ ok: false, error: "unauthorized" }, 401);
 
   const db = serviceClient();
@@ -209,6 +228,7 @@ async function route(req: Request): Promise<Response> {
     } catch {
       return json({ ok: false, error: "invalid_body" }, 400);
     }
+    if (identity.verified !== "session") return json({ ok: false, error: "writes_require_device_session" }, 403);
     if (JSON.stringify(body).length > 1_000_000) return json({ ok: false, error: "body_too_large" }, 413);
     return await handlePush(db, identity.userId, body);
   }
