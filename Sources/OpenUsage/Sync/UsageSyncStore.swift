@@ -124,6 +124,9 @@ final class UsageSyncStore {
                 signInState = .signedIn(userName: credential.userName)
                 lastPushedPayload = nil
             } catch is CancellationError {
+                // A cancel after the token was saved must not leave it behind: the store would
+                // restore signed-in on the next launch and sync would be on anyway.
+                try? vault.delete()
                 signInState = .signedOut
             } catch {
                 AppLog.error(.auth, "sync sign-in failed: \(error.logDescription)")
