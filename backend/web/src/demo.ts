@@ -22,8 +22,8 @@ export const demoAccounts: Account[] = [
     snapshot: {
       refreshed_at: new Date(Date.now() - 4 * 60_000).toISOString(),
       lines: [
-        { type: "progress", label: "Session", used: 62, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 2.5 * 3_600_000).toISOString() },
-        { type: "progress", label: "Weekly", used: 34, limit: 100, format: "percent" },
+        { type: "progress", label: "Session", used: 62, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 2.5 * 3_600_000).toISOString(), periodDurationMs: 5 * 3_600_000 },
+        { type: "progress", label: "Weekly", used: 34, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 3.2 * 86_400_000).toISOString(), periodDurationMs: 7 * 86_400_000 },
         { type: "values", label: "Duet Credit", values: [{ number: 41, kind: "percent" }] },
         { type: "values", label: "Today", values: [{ number: 12.4, kind: "dollars" }, { number: 184_000, kind: "count", label: "tokens" }] },
         { type: "badge", label: "Extra Usage", text: "Off" },
@@ -40,8 +40,8 @@ export const demoAccounts: Account[] = [
     snapshot: {
       refreshed_at: new Date(Date.now() - 9 * 60_000).toISOString(),
       lines: [
-        { type: "progress", label: "Session", used: 88, limit: 100, format: "percent" },
-        { type: "progress", label: "Weekly", used: 47, limit: 100, format: "percent" },
+        { type: "progress", label: "Session", used: 88, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 41 * 60_000).toISOString(), periodDurationMs: 5 * 3_600_000 },
+        { type: "progress", label: "Weekly", used: 47, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 5.6 * 86_400_000).toISOString(), periodDurationMs: 7 * 86_400_000 },
         { type: "values", label: "Today", values: [{ number: 96_500, kind: "count", label: "tokens" }] },
         { type: "values", label: "Credits", values: [{ number: 320, kind: "count", label: "credits" }] },
       ],
@@ -57,8 +57,8 @@ export const demoAccounts: Account[] = [
     snapshot: {
       refreshed_at: new Date(Date.now() - 2 * 60_000).toISOString(),
       lines: [
-        { type: "progress", label: "Session", used: 12, limit: 100, format: "percent" },
-        { type: "progress", label: "Weekly", used: 51, limit: 100, format: "percent" },
+        { type: "progress", label: "Session", used: 12, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 4.1 * 3_600_000).toISOString(), periodDurationMs: 5 * 3_600_000 },
+        { type: "progress", label: "Weekly", used: 51, limit: 100, format: "percent", resetsAt: new Date(Date.now() + 1.8 * 86_400_000).toISOString(), periodDurationMs: 7 * 86_400_000 },
         { type: "values", label: "Today", values: [{ number: 2.0, kind: "dollars" }, { number: 471, kind: "count", label: "tokens" }] },
         { type: "values", label: "Yesterday", values: [{ number: 3.0, kind: "dollars" }, { number: 320, kind: "count", label: "tokens" }] },
         { type: "values", label: "Last 30 Days", values: [{ number: 41.7, kind: "dollars" }, { number: 8_412_000, kind: "count", label: "tokens" }] },

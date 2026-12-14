@@ -3,7 +3,7 @@ import { config } from "./config";
 export type MetricValue = { number: number; kind: string; label?: string | null; currencyCode?: string | null };
 
 export type MetricLine =
-  | { type: "progress"; label: string; used: number; limit: number; format: string; currencyCode?: string | null; resetsAt?: string | null; periodDurationMs?: number | null }
+  | { type: "progress"; label: string; used: number; limit: number; format: string; currencyCode?: string | null; unitSuffix?: string | null; resetsAt?: string | null; periodDurationMs?: number | null }
   | { type: "values"; label: string; values: MetricValue[]; expiriesAt?: string[] }
   | { type: "badge"; label: string; text: string };
 

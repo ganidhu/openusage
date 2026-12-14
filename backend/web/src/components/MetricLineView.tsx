@@ -27,10 +27,12 @@ function barClass(used: number, limit: number): string {
 
 function progressText(line: Extract<MetricLine, { type: "progress" }>): string {
   if (line.format === "percent") return `${Math.round((line.used / Math.max(line.limit, 1)) * 100)}%`;
-  if (line.format === "dollars" || line.format.startsWith("currency")) {
-    return `$${line.used.toFixed(2)} of $${line.limit.toFixed(2)}`;
+  if (line.format === "dollars" || line.format === "currency") {
+    const symbol = line.format === "currency" && line.currencyCode && line.currencyCode !== "USD" ? `${line.currencyCode} ` : "$";
+    return `${symbol}${line.used.toFixed(2)} of ${symbol}${line.limit.toFixed(2)}`;
   }
-  return `${formatNumber(line.used)} of ${formatNumber(line.limit)}`;
+  const suffix = line.unitSuffix ? ` ${line.unitSuffix}` : "";
+  return `${formatNumber(line.used)} of ${formatNumber(line.limit)}${suffix}`;
 }
 
 export function MetricLineView({ line }: { line: MetricLine }) {

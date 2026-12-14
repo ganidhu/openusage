@@ -3,13 +3,17 @@ import type { UsageDayRow } from "../api";
 // A 30-day bar strip of one measure across an account's usage export rows. Defaults to tokens,
 // falls back to spend, then requests — whatever the provider reports.
 export function HistoryChart({ rows, measure }: { rows: UsageDayRow[]; measure?: string }) {
+  // One measure for the whole strip: mixing tokens on one day with requests on another would
+  // compare unrelated quantities against a shared peak. Days missing the measure read as zero.
   const preferred = measure ?? "tokens";
-  const pick = (totals: Record<string, number>) =>
-    totals[preferred] ?? totals.tokens ?? totals.spend ?? totals.requests ?? 0;
+  const keys = [preferred, "tokens", "spend", "requests"];
+  const key = keys.find((candidate) => rows.some((row) => row.totals[candidate] != null));
+  if (!key) return null;
 
   const byDay = new Map<string, number>();
   for (const row of rows) {
-    byDay.set(row.day, (byDay.get(row.day) ?? 0) + pick(row.totals));
+    const value = row.totals[key];
+    if (value != null) byDay.set(row.day, (byDay.get(row.day) ?? 0) + value);
   }
 
   const days: { day: string; value: number }[] = [];
@@ -22,7 +26,7 @@ export function HistoryChart({ rows, measure }: { rows: UsageDayRow[]; measure?:
   const max = Math.max(...days.map((d) => d.value), 0);
   if (max <= 0) return null;
 
-  const isMoney = rows.some((row) => row.totals.spend != null && preferred === "spend");
+  const isMoney = key === "spend";
   const fmt = (n: number) =>
     isMoney ? `$${n.toFixed(2)}` : n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n));
 

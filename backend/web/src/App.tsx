@@ -4,6 +4,7 @@ import { fetchHistory, fetchLatest, type Account, type Device, type UsageDayRow 
 import { MetricLineView } from "./components/MetricLineView";
 import { HistoryChart } from "./components/HistoryChart";
 import { demoAccounts, demoDevices, demoHistory } from "./demo";
+import { ResetTimeline } from "./components/ResetTimeline";
 
 function timeAgo(iso: string): string {
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -166,6 +167,7 @@ export default function App() {
       </header>
       <main>
         {error && <div className="error-banner">{error}</div>}
+        <ResetTimeline accounts={accounts} />
         {accounts.length === 0 && !error && (
           <div className="empty-state">
             Nothing here yet.
