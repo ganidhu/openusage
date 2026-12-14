@@ -16,13 +16,13 @@ struct CapyUsageClient: Sendable {
     func fetchUsageSeries(apiKey: String, from: String, to: String) async throws -> HTTPResponse {
         var cursor: String?
         var items: [Any] = []
-        var firstResponse: HTTPResponse?
         for _ in 0..<5 {
             var query = "granularity=day&groupBy=item&limit=1000&from=\(from)&to=\(to)"
             if let cursor { query += "&cursor=\(cursor)" }
             let response = try await http.get(Self.url("/api/v1/usage/series?\(query)"), bearer: apiKey, headers: Self.accept)
-            guard response.isSuccess else { return firstResponse ?? response }
-            if firstResponse == nil { firstResponse = response }
+            // A failed page fails the whole read: a partial series must never pass for a complete
+            // one, or the ledger would cache the missing days as zero usage.
+            guard response.isSuccess else { return response }
             guard let page = ProviderParse.jsonObject(response.body),
                   let pageItems = page["items"] as? [Any] else { return response }
             items.append(contentsOf: pageItems)
@@ -35,13 +35,9 @@ struct CapyUsageClient: Sendable {
             }
             cursor = next
         }
-        // More pages than the cap: what was read is still one truthful series of the window's first rows.
-        guard let firstResponse, var merged = ProviderParse.jsonObject(firstResponse.body) else {
-            return firstResponse ?? HTTPResponse(statusCode: 500, headers: [:], body: Data())
-        }
-        merged["items"] = items
-        let body = (try? JSONSerialization.data(withJSONObject: merged)) ?? Data()
-        return HTTPResponse(statusCode: firstResponse.statusCode, headers: firstResponse.headers, body: body)
+        // More pages than the cap means the series is incomplete, so fail the read rather than
+        // cache the missing rows as zero usage.
+        throw ProviderError.invalidResponse
     }
 
     private static let accept = ["Accept": "application/json"]

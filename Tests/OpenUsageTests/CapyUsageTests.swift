@@ -73,7 +73,24 @@ final class CapyUsageTests: XCTestCase {
         XCTAssertEqual(days.count, 2)
     }
 
+    func testAFailedLaterPageFailsTheWholeRead() async throws {
+        let first = #"{"currency":"USD","granularity":"day","items":[\#(Self.llmRow(day: "2026-11-29", model: "gpt-5.5", billed: 1.0, input: 10, output: 5))],"cursor":"123:abc"}"#
+        let http = RoutingHTTPClient { request in
+            if request.url.query?.contains("cursor=") == true { return .status(500) }
+            return .json(first)
+        }
+        let response = try await CapyUsageClient(http: http).fetchUsageSeries(apiKey: "key", from: "2026-11-01T00:00:00Z", to: "2026-12-01T00:00:00Z")
+        XCTAssertFalse(response.isSuccess, "a partial series must never pass for a complete one")
+    }
 
+    func testMorePagesThanTheCapFailsTheRead() async throws {
+        let page = #"{"currency":"USD","granularity":"day","items":[\#(Self.llmRow(day: "2026-11-29", model: "gpt-5.5", billed: 1.0, input: 10, output: 5))],"cursor":"123:abc"}"#
+        let http = RoutingHTTPClient { _ in .json(page) }
+        do {
+            _ = try await CapyUsageClient(http: http).fetchUsageSeries(apiKey: "key", from: "2026-11-01T00:00:00Z", to: "2026-12-01T00:00:00Z")
+            XCTFail("an incomplete series must fail the read")
+        } catch {}
+    }
 
     @MainActor
     func testAProjectScopedKeyRefreshesWithoutTheBalanceLine() async throws {
