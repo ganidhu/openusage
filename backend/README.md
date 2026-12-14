@@ -39,7 +39,7 @@ Create a project (the free tier is fine), then in this directory:
 
 ```bash
 supabase link --project-ref YOUR-REF
-supabase db push                    # or paste supabase/schema.sql into the SQL editor
+supabase db push                    # applies supabase/migrations/ (or paste the migration into the SQL editor)
 supabase functions deploy openusage-sync
 ```
 
