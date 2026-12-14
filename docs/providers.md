@@ -19,7 +19,7 @@ How each provider signs in and what its card shows.
 | Grok | Device code (xAI) | Weekly, Extra Usage |
 | Muse Code | Device code (Meta) | Session, Weekly |
 | Ollama | API key | Session, Weekly, Monthly, Extra Usage, Today, Yesterday, Last 30 Days, Requests |
-| OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly |
+| OpenCode | Device code (OpenCode Console) or Go API key | Session, Weekly, Monthly, Today, Yesterday, Last 30 Days |
 | OpenRouter | Management API key, or a standard API key | Balance, Today, Yesterday, This Week, This Month, Prior 30 Days, Key Limit, Budget, Free Requests |
 | Z.ai | API key | Session, Weekly, Web Searches, Limit Resets |
 
@@ -204,6 +204,11 @@ UTC day, and on ⌘R.
 - The card shows the session, weekly, and monthly caps, and the plan the Console names: Go, Go Plus, or
   Go Teams. If the plan read fails, the card keeps its caps and shows no plan until the next try an hour
   later.
+- Today, Yesterday, and Last 30 Days add up Console's official usage export by UTC day. They show cost
+  first, then tokens, with token parts and model rankings in the detail. The export covers 30 days and
+  is reread once an hour.
+- Reading the export requires Usage Read access. Console owners, admins, and service accounts have it;
+  custom API keys need the Usage Read scope. Without it, the history rows hide and the caps keep reading.
 - If you only have a Go API key, choose **Use an API Key**. It reads the same caps without the plan
   name. To change the key, choose **Replace API Key…** on the account's page. To switch to Console
   sign-in, choose **Sign In Again…**. Both keep the account's name, order, and settings.

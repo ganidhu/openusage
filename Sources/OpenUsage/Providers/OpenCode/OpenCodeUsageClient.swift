@@ -13,6 +13,7 @@ extension OpenCodeLogin {
 
 struct OpenCodeUsageClient: Sendable {
     static let usageURL = URL(string: "https://opencode.ai/zen/go/v1/usage")!
+    static let usageExportURL = URL(string: "https://opencode.ai/console/api/v2/usage/export")!
     /// The Go subscription as OpenCode Console's own Go page reads it. It names the plan as `product`.
     static let goStatusURL = URL(string: "https://opencode.ai/console/api/go/status")!
 
@@ -24,6 +25,15 @@ struct OpenCodeUsageClient: Sendable {
         var headers = ["Accept": "application/json"]
         headers["x-opencode-org-id"] = orgID
         return try await http.get(Self.usageURL, bearer: token, headers: headers)
+    }
+
+    /// Console's official CSV export. API keys need no workspace header; a Console sign-in names its workspace.
+    func fetchUsageExport(token: String, orgID: String?, range: String) async throws -> HTTPResponse {
+        var url = Self.usageExportURL
+        url.append(queryItems: [URLQueryItem(name: "range", value: range)])
+        var headers = ["Accept": "text/csv"]
+        headers["x-org-id"] = orgID
+        return try await http.get(url, bearer: token, headers: headers)
     }
 
     func fetchGoStatus(accessToken: String, orgID: String?) async throws -> HTTPResponse {

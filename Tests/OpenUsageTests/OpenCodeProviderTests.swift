@@ -5,6 +5,13 @@ import XCTest
 @MainActor
 final class OpenCodeProviderTests: XCTestCase {
     private static let signIn = AccountCredential.oauth(OAuthTokens(accessToken: "console", extras: [OpenCodeLogin.orgKey: "wrk_01"]))
+    private nonisolated static let usageExport = """
+    day,user_type,user_id,user_name,provider,model,requests,input_tokens,output_tokens,cache_read_tokens,cache_write_5m_tokens,cache_write_1h_tokens,cost_micro_cents,cost_usd
+    2026-11-24,service_account,svcacct_1,CI Pipeline,opencode-go,muse-spark,2,100,20,30,4,6,125000000,1.25
+    2026-11-24,member,user_1,ada@example.com,opencode-go,muse-spark,1,50,10,20,2,3,25000000,0.25
+    2026-11-24,member,user_1,ada@example.com,opencode-go,deepseek-flash,2,150,30,40,4,2,50000000,0.50
+    2026-11-23,member,user_1,ada@example.com,opencode-go,muse-spark,4,200,40,60,8,12,300000000,3.00
+    """
 
     private func runtime(
         _ credential: AccountCredential,
@@ -37,7 +44,7 @@ final class OpenCodeProviderTests: XCTestCase {
         XCTAssertNil(snapshot.plan)
         XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly"])
         XCTAssertEqual(runtime.widgetDescriptors.map(\.id).first, "\(runtime.account.cardID).session")
-        XCTAssertEqual(http.requests.map(\.url), [OpenCodeUsageClient.usageURL])
+        XCTAssertEqual(http.requests.map(\.url.path), [OpenCodeUsageClient.usageURL.path, OpenCodeUsageClient.usageExportURL.path])
     }
 
     func testASignedInAccountShowsThePlanGoStatusNames() async throws {
@@ -49,7 +56,7 @@ final class OpenCodeProviderTests: XCTestCase {
 
         XCTAssertEqual(snapshot.plan, "Go Plus")
         XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly"])
-        XCTAssertEqual(Set(http.requests.map(\.url)), [OpenCodeUsageClient.usageURL, OpenCodeUsageClient.goStatusURL])
+        XCTAssertEqual(Set(http.requests.map(\.url.path)), [OpenCodeUsageClient.usageURL.path, OpenCodeUsageClient.goStatusURL.path, OpenCodeUsageClient.usageExportURL.path])
         XCTAssertEqual(Set(http.requests.map { $0.headers["Authorization"] }), ["Bearer console"])
         XCTAssertEqual(http.requests.first { $0.url == OpenCodeUsageClient.usageURL }?.headers["x-opencode-org-id"], "wrk_01")
         XCTAssertEqual(http.requests.first { $0.url == OpenCodeUsageClient.goStatusURL }?.headers["x-org-id"], "wrk_01")
@@ -70,6 +77,69 @@ final class OpenCodeProviderTests: XCTestCase {
         let snapshot = try await runtime.refresh().get()
 
         XCTAssertNil(snapshot.plan)
+        XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly"])
+    }
+
+    func testAnAPIKeyWithUsageReadShowsCostTokenAndModelHistory() async throws {
+        let now = try XCTUnwrap(OpenUsageISO8601.date(from: "2026-11-24T12:00:00Z"))
+        let (runtime, http) = try runtime(.apiKey("key"), now: { now }) { request in
+            switch request.url.path {
+            case OpenCodeUsageClient.usageURL.path: return .json(ProviderFixtures.openCodeUsage)
+            case OpenCodeUsageClient.usageExportURL.path: return .json(Self.usageExport)
+            default: return .status(404)
+            }
+        }
+
+        let snapshot = try await runtime.refresh().get()
+
+        XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly", "Today", "Yesterday", "Last 30 Days"])
+        XCTAssertEqual(snapshot.lines[3], .values(label: "Today", values: [
+            MetricValue(number: 2, kind: .dollars), MetricValue(number: 471, kind: .count, englishLabel: "tokens")
+        ]))
+        XCTAssertEqual(snapshot.lines[4], .values(label: "Yesterday", values: [
+            MetricValue(number: 3, kind: .dollars), MetricValue(number: 320, kind: .count, englishLabel: "tokens")
+        ]))
+        XCTAssertEqual(snapshot.lines[5], .values(label: "Last 30 Days", values: [
+            MetricValue(number: 5, kind: .dollars), MetricValue(number: 791, kind: .count, englishLabel: "tokens")
+        ]))
+        let today = try XCTUnwrap(snapshot.usageBreakdowns?["today"])
+        XCTAssertEqual(today.models.map(\.name), ["muse-spark", "deepseek-flash"])
+        XCTAssertEqual(today.models.map(\.dollars), [1.5, 0.5])
+        let export = try XCTUnwrap(http.requests.first { $0.url.path == OpenCodeUsageClient.usageExportURL.path })
+        XCTAssertNil(export.headers["x-org-id"])
+        XCTAssertEqual(URLComponents(url: export.url, resolvingAgainstBaseURL: false)?.queryItems, [URLQueryItem(name: "range", value: "30d")])
+    }
+
+    func testASignedInAccountReadsTheExportInItsWorkspace() async throws {
+        let now = try XCTUnwrap(OpenUsageISO8601.date(from: "2026-11-24T12:00:00Z"))
+        let (runtime, http) = try runtime(Self.signIn, now: { now }) { request in
+            switch request.url.path {
+            case OpenCodeUsageClient.usageURL.path: return .json(ProviderFixtures.openCodeUsage)
+            case OpenCodeUsageClient.usageExportURL.path: return .json(Self.usageExport)
+            case OpenCodeUsageClient.goStatusURL.path: return .json(#"{"product":"go"}"#)
+            default: return .status(404)
+            }
+        }
+
+        _ = try await runtime.refresh().get()
+
+        let export = try XCTUnwrap(http.requests.first { $0.url.path == OpenCodeUsageClient.usageExportURL.path })
+        XCTAssertEqual(export.headers["Authorization"], "Bearer console")
+        XCTAssertEqual(export.headers["x-org-id"], "wrk_01")
+    }
+
+    func testAKeyWithoutUsageReadKeepsItsCapsAndHidesHistory() async throws {
+        let (runtime, _) = try runtime(.apiKey("key")) { request in
+            switch request.url.path {
+            case OpenCodeUsageClient.usageURL.path: return .json(ProviderFixtures.openCodeUsage)
+            case OpenCodeUsageClient.usageExportURL.path:
+                return .json(#"{"error":{"code":"missing_scope","message":"missing usage:read"}}"#, status: 403)
+            default: return .status(404)
+            }
+        }
+
+        let snapshot = try await runtime.refresh().get()
+
         XCTAssertEqual(snapshot.lines.map(\.label), ["Session", "Weekly", "Monthly"])
     }
 
