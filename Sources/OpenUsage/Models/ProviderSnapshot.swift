@@ -2,7 +2,7 @@ import Foundation
 
 struct ProviderSnapshot: Hashable, Sendable, Codable {
     let providerID: String
-    let displayName: String
+    var displayName: String
     var antigravityProfileID: UUID?
     var plan: String?
     var lines: [MetricLine]

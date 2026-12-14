@@ -177,7 +177,9 @@ final class AppContainer {
         dataStore.snapshots.compactMap { id, snapshot in
             guard let runtime = dataStore.providersByID[id] else { return nil }
             let kind = runtime.provider.kind.rawValue
-            return (accountKey: "\(kind):\(id)", providerKind: kind, snapshot: snapshot)
+            var entry = snapshot
+            entry.displayName = runtime.provider.storedFullName
+            return (accountKey: "\(kind):\(id)", providerKind: kind, snapshot: entry)
         }
     }
 
