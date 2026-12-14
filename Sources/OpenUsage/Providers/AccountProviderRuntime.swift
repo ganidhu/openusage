@@ -171,6 +171,7 @@ final class AccountProviderRuntime: ProviderRuntime {
             case .codex: try await refreshCodex(credential)
             case .cursor: try await refreshCursor(credential)
             case .amp: try await refreshAmp(credential)
+            case .capy: try await refreshCapy(credential)
             case .antigravity: try await refreshAntigravity(credential)
             case .copilot: try await refreshCopilot(credential)
             case .devin: try await refreshDevin(credential)
@@ -332,6 +333,18 @@ final class AccountProviderRuntime: ProviderRuntime {
         }
         let usage = try ProviderError.requireSuccessJSON(response, kind: .cursor)
         return try await cursorUsage(usage, client: CursorUsageClient(http: http, accessToken: tokens.accessToken))
+    }
+
+    private func refreshCapy(_ credential: AccountCredential) async throws -> ProviderUsage {
+        guard case .apiKey(let key) = credential else { throw ProviderError.invalidResponse }
+        let client = CapyUsageClient(http: http)
+        // The series read validates the key: a project-scoped key reads usage but not the balance.
+        let balance = try await client.fetchBalance(apiKey: key)
+        if ProviderError.isAuthFailure(balance) { throw ProviderError.failed(balance) }
+        let lines = balance.isSuccess ? CapyUsageMapper.balanceLines(balance.body) : []
+        var usage = ProviderUsage(plan: nil, lines: lines)
+        usage.history = await refreshHistory(using: CapyHistorySource(client: client, apiKey: key, accountID: account.cardID))
+        return usage
     }
 
     private func refreshOllama(_ credential: AccountCredential) async throws -> ProviderUsage {

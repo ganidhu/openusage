@@ -1030,6 +1030,16 @@
         }
       }
     },
+    "Credit Balance" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信用额度余额"
+          }
+        }
+      }
+    },
     "Credit Limit" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3788,6 +3798,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "卸载"
+          }
+        }
+      }
+    },
+    "Unlimited" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限"
           }
         }
       }

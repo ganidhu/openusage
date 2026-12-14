@@ -13,6 +13,7 @@ How each provider signs in and what its card shows.
 | Grok Build | Browser (cursor.com) | Total Usage, Build Models, Other Models, Extra Usage, Grok Bot, Requests, Credits, Today, Yesterday, Last 30 Days |
 | Amp | Device code (Amp) | Agent Usage, Orb Hours, Amp Free, Credits |
 | Antigravity | Google through the Antigravity CLI | Gemini 5h, Gemini Weekly, Argon Weekly, Other 5h, Other Weekly |
+| Capy | API key | Credit Balance, Today, Yesterday, Last 30 Days |
 | Copilot | Device code (GitHub or GHE.com) | Credits, Extra Usage, Chat, Completions |
 | Copilot organization | Organization and token | Org Credits, Org Spend |
 | Devin | Browser (devin.ai) | Daily, Weekly, Extra Usage |
@@ -138,6 +139,21 @@ How the history is read:
   [Google’s guidance on polling](https://github.com/google-antigravity/antigravity-cli/issues/2053#issuecomment-7276575602).
 - Gemini and Other (Claude and GPT) each have five-hour and weekly limits when reported. Argon Weekly appears
   only when Google reports a separate allowance. An unused window can have no reset time.
+
+## Capy
+
+- Paste an API key from Settings → API on [capy.ai](https://capy.ai/settings). Keys are
+  organization-scoped; a key limited to some projects reads usage for those projects only.
+- Credit Balance shows the spendable value of the organization's plan and purchased credit. A
+  project-scoped key cannot read the balance, so its card shows usage without it. An unlimited
+  grant shows as a badge instead of a figure.
+
+Today, Yesterday, and Last 30 Days show the usage Capy billed per UTC day: dollars first, tokens
+second, with the day's models in the row's detail. Machine time counts toward the dollar total but
+never appears as a model.
+
+The card reads all 30 days after a launch, then today and yesterday once an hour, at the start of a
+UTC day, and on ⌘R.
 
 ## Copilot
 

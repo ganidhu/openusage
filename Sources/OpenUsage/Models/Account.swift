@@ -12,6 +12,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
     case codex
     case cursor
     case amp
+    case capy
     case antigravity
     case copilot
     case devin
@@ -30,6 +31,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .codex: "ChatGPT"
         case .cursor: "Grok Build"
         case .amp: "Amp"
+        case .capy: "Capy"
         case .antigravity: "Antigravity"
         case .copilot: "Copilot"
         case .devin: "Devin"
@@ -72,6 +74,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         case .cursor: [.init(label: "Status Page", url: URL(string: "https://status.cursor.com/")!),
                        .init(label: "Usage Dashboard", url: URL(string: "https://www.cursor.com/dashboard")!)]
         case .amp: [.init(label: "Usage Dashboard", url: URL(string: "https://ampcode.com/settings")!)]
+        case .capy: [.init(label: "Usage Dashboard", url: URL(string: "https://capy.ai/usage")!)]
         case .antigravity: []
         case .copilot: [.init(label: "Status Page", url: URL(string: "https://www.githubstatus.com/")!),
                         .init(label: "Usage Dashboard", url: URL(string: "https://github.com/settings/billing")!)]
@@ -94,6 +97,7 @@ enum ProviderKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .claude, .codex, .cursor, .amp, .antigravity, .devin, .grok, .muse: [.oauth]
         case .copilot: [.oauth, .organizationToken]
+        case .capy: [.apiKey(keyPage: URL(string: "https://capy.ai/settings")!)]
         case .ollama: [.apiKey(keyPage: URL(string: "https://ollama.com/settings/keys")!)]
         case .opencodeGo: [.oauth, .apiKey(keyPage: URL(string: "https://opencode.ai/console")!)]
         case .openrouter: [.apiKey(keyPage: URL(string: "https://openrouter.ai/settings/management-keys")!)]
