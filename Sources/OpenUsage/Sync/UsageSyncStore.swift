@@ -120,6 +120,7 @@ final class UsageSyncStore {
                 let credential = UsageSyncCredential(token: token.accessToken, userID: userID, userName: session.user?.name)
                 try vault.save(credential)
                 try? await client.registerDevice(token: token.accessToken, deviceID: deviceID, name: deviceName, appVersion: Self.appVersion)
+                try Task.checkCancellation()
                 signInState = .signedIn(userName: credential.userName)
                 lastPushedPayload = nil
             } catch is CancellationError {
@@ -141,6 +142,9 @@ final class UsageSyncStore {
 
     func signOut() {
         cancelSignIn()
+        pushTask?.cancel()
+        pushTask = nil
+        pendingPayload = nil
         try? vault.delete()
         signInState = .signedOut
         lastPushAt = nil
@@ -153,7 +157,6 @@ final class UsageSyncStore {
     /// signs the user out: GAK revocation is authoritative.
     func push(snapshots: [(accountKey: String, providerKind: String, snapshot: ProviderSnapshot)]) {
         guard case .signedIn = signInState, let credential = try? vault.load() else { return }
-        guard !snapshots.isEmpty else { return }
         guard client.syncBaseURL.host()?.hasPrefix("openusage-sync.example") == false else { return }
         let payload: Data
         do {

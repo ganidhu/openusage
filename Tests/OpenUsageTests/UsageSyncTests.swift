@@ -150,4 +150,38 @@ final class UsageSyncTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertEqual(http.requests.count, pushes)
     }
+
+    @MainActor
+    func testSigningOutDuringTheDebounceDropsTheQueuedPush() async throws {
+        let vault = InMemoryUsageSyncVault()
+        try vault.save(UsageSyncCredential(token: "token-1", userID: "user-1", userName: nil))
+        let http = RoutingHTTPClient { _ in .json(#"{"ok":true,"accounts":1}"#) }
+        var client = UsageSyncClient(http: http)
+        client.syncBaseURL = URL(string: "https://sync.test/openusage-sync")!
+        let store = UsageSyncStore(client: client, vault: vault, defaults: isolatedDefaults(), debounce: 0.2)
+
+        store.push(snapshots: [(accountKey: "claude:acct-1", providerKind: "claude", snapshot: snapshot())])
+        store.signOut()
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertTrue(http.requests.isEmpty)
+    }
+
+    @MainActor
+    func testRemovingTheLastAccountStillPushesTheEmptyListThatPrunesIt() async throws {
+        let vault = InMemoryUsageSyncVault()
+        try vault.save(UsageSyncCredential(token: "token-1", userID: "user-1", userName: nil))
+        let http = RoutingHTTPClient { _ in .json(#"{"ok":true,"accounts":0}"#) }
+        var client = UsageSyncClient(http: http)
+        client.syncBaseURL = URL(string: "https://sync.test/openusage-sync")!
+        let store = UsageSyncStore(client: client, vault: vault, defaults: isolatedDefaults(), debounce: 0.02)
+
+        store.push(snapshots: [])
+        for _ in 0..<20 where store.lastPushAt == nil {
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertNotNil(store.lastPushAt)
+        let body = try XCTUnwrap(http.requests.last?.body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual((json["accounts"] as? [[String: Any]])?.isEmpty, true)
+    }
 }
