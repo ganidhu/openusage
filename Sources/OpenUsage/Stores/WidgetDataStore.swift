@@ -292,6 +292,10 @@ final class WidgetDataStore {
         snapshots[descriptor.providerID]?.usageBreakdowns?[descriptor.key]
     }
 
+    func productBreakdown(for descriptor: WidgetDescriptor) -> ProductShareBreakdown? {
+        snapshots[descriptor.providerID]?.productBreakdowns?[descriptor.key]
+    }
+
     func data(for descriptor: WidgetDescriptor) -> WidgetData {
         var result: WidgetData
         if let snapshot = snapshots[descriptor.providerID],

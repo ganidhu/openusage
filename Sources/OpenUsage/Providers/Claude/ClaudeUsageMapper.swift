@@ -1,7 +1,7 @@
 import Foundation
 
 enum ClaudeUsageMapper {
-    static func mapUsageResponse(_ response: HTTPResponse) throws -> [MetricLine] {
+    static func mapUsageResponse(_ response: HTTPResponse, at now: Date = Date()) throws -> [MetricLine] {
         let body = try ProviderError.requireSuccessJSON(response, kind: .claude)
 
         var lines: [MetricLine] = []
@@ -9,8 +9,17 @@ enum ClaudeUsageMapper {
         appendUsageWindow(body["seven_day"], label: "Weekly", periodDurationMs: MetricPeriod.weekMs, to: &lines)
         appendUsageWindow(body["seven_day_sonnet"], label: "Sonnet", periodDurationMs: MetricPeriod.weekMs, to: &lines)
         appendScopedWeeklyLimit(body["limits"], modelName: "Fable", label: "Fable", to: &lines)
+        appendDuetCredit(body["maple_sundial"], at: now, to: &lines)
         appendExtraUsage(body["extra_usage"], to: &lines)
         return lines
+    }
+
+    /// Anthropic's split of the account-wide week by product. It is only meaningful beside the combined weekly
+    /// window: an OAuth-apps-only fallback must not borrow shares that include Claude surfaces it does not meter.
+    static func weeklyProductBreakdown(_ response: HTTPResponse) throws -> ProductShareBreakdown? {
+        let body = try ProviderError.requireSuccessJSON(response, kind: .claude)
+        guard let weekly = body["seven_day"] as? [String: Any], ProviderParse.number(weekly["utilization"]) != nil else { return nil }
+        return ProductShareBreakdown.parse(body["seven_day_breakdown"])
     }
 
     static func mapResetGrantStatus(_ response: HTTPResponse) throws -> ClaudeResetGrantStatus? {
@@ -85,6 +94,33 @@ enum ClaudeUsageMapper {
             lines.append(.percent(label, used, resetsAt: resetDate(object["resets_at"]), periodMs: MetricPeriod.weekMs))
             return
         }
+    }
+
+    /// Claude Duet's promotional weekly credit, reported as `maple_sundial` when the account has it. The credit
+    /// is an allowance measured in dollars, so it gets the same kind of meter as a usage cap. A missing or malformed
+    /// block means the account has no visible credit; it never invalidates the ordinary windows in the same response.
+    private static func appendDuetCredit(_ value: Any?, at now: Date, to lines: inout [MetricLine]) {
+        guard let object = value as? [String: Any],
+              object["locked_reason"] == nil || object["locked_reason"] is NSNull,
+              let limit = ProviderParse.number(object["limit_dollars"]),
+              let remaining = ProviderParse.number(object["remaining_dollars"]),
+              limit.isFinite, limit > 0, remaining.isFinite, (0...limit).contains(remaining),
+              let resetsAt = resetDate(object["resets_at"]),
+              let endsAt = resetDate(object["ends_at"])
+        else { return }
+        // Exhausted credit stays visible at 100% until its reset, like any other weekly allowance. `started`
+        // stays false for an unused live credit, so availability comes from `state` instead.
+        guard let state = object["state"] as? String, state == "available" || state == "exhausted" else { return }
+        let deadline = min(resetsAt, endsAt)
+        guard deadline > now else { return }
+        lines.append(.progress(
+            label: "Duet Credit",
+            used: limit - remaining,
+            limit: limit,
+            format: .currency(code: "USD"),
+            resetsAt: deadline,
+            periodDurationMs: MetricPeriod.weekMs
+        ))
     }
 
     private static func appendExtraUsage(_ value: Any?, to lines: inout [MetricLine]) {

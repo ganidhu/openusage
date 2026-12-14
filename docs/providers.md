@@ -8,7 +8,7 @@ How each provider signs in and what its card shows.
 
 | Provider | Sign-in | Card shows |
 |---|---|---|
-| Claude | Browser (claude.ai OAuth) | Session, Weekly, Sonnet, Fable, Extra Usage, Limit Resets |
+| Claude | Browser (claude.ai OAuth) | Session, Weekly, Sonnet, Fable, Duet Credit, Extra Usage, Limit Resets |
 | ChatGPT | Browser (OpenAI OAuth), with a device-code fallback | Session, Weekly, Spark, Spark Weekly, Extra Usage, Credit Limit, Limit Resets, Today, Yesterday, Last 30 Days |
 | Grok Build | Browser (cursor.com) | Total Usage, Build Models, Other Models, Extra Usage, Grok Bot, Requests, Credits, Today, Yesterday, Last 30 Days |
 | Amp | Device code (Amp) | Agent Usage, Orb Hours, Amp Free, Credits |
@@ -58,6 +58,12 @@ and add it again.
 - Extra Usage shows spend against the monthly limit, or the amount spent when there is no limit, in
   the account's billing currency. It hides while extra usage is off. On an Enterprise plan, where
   this is the whole monthly bill, the row reads Spend.
+- **Duet Credit** shows the promotional weekly credit Claude Duet spends before the plan's limits,
+  when Anthropic reports one for the account. The row hides when the credit is absent, inactive, or
+  past its reset or promotion expiry.
+- Hover over **Weekly** to see how Anthropic splits the week's usage across Claude Code, Chats,
+  Cowork, Claude Duet, and other Claude surfaces. These shares are parts of the week's usage, not
+  separate limits.
 - **Limit Resets** counts the account's rate-limit resets. Click the count to see each one by kind
   (Session, Weekly, Fable or Full Reset), with its countdown and the date and time it expires. With 5
   minutes or less left, the countdown reads Expiring. The kind comes from the reset's own fields, the

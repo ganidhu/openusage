@@ -95,7 +95,7 @@ account's right-click menu.
 
 | Provider | Kind | Resource keys |
 | --- | --- | --- |
-| Claude | `claude` | `session`, `weekly`, `sonnet`, `fable`, `extraUsage`, `rateLimitResets` |
+| Claude | `claude` | `session`, `weekly`, `duetCredit`, `sonnet`, `fable`, `extraUsage`, `rateLimitResets` |
 | ChatGPT | `codex` | `session`, `weekly`, `spark`, `sparkWeekly`, `credits`, `rateLimitResets` |
 | Grok Build | `cursor` | `totalUsage`, `grokBot`, `autoUsage`, `apiUsage`, `onDemand`, `requests`, `credits` |
 | Amp | `amp` | `agentUsage`, `orbHours`, `free`, `credits` |
