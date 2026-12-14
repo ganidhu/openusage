@@ -7,7 +7,7 @@ export function HistoryChart({ rows, measure }: { rows: UsageDayRow[]; measure?:
   // compare unrelated quantities against a shared peak. Days missing the measure read as zero.
   const preferred = measure ?? "tokens";
   const keys = [preferred, "tokens", "spend", "requests"];
-  const key = keys.find((candidate) => rows.some((row) => row.totals[candidate] != null));
+  const key = keys.find((candidate) => rows.some((row) => (row.totals[candidate] ?? 0) > 0));
   if (!key) return null;
 
   const byDay = new Map<string, number>();
