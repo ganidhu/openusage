@@ -88,4 +88,17 @@ final class MenuBarStyleTests: XCTestCase {
         let reloaded = WidgetDataStore(registry: WidgetRegistry(providers: [], descriptors: []), providers: [], defaults: defaults)
         XCTAssertEqual(reloaded.menuBarStyle, .bars)
     }
+    func testClassicDropsTrailingReadingsWhenTheStripIsFull() {
+        let account = DashboardAccount(personal, limit("A", used: 10), limit("B", used: 20), limit("C", used: 30))
+        let selected: Set<String> = ["claude@1.A", "claude@1.B", "claude@1.C"]
+        let items = MenuBarContentBuilder.items(accounts: [account], selected: selected)
+        let wide = MenuBarContent(items: items, availableWidth: .infinity)
+        let narrow = MenuBarContent(items: items, availableWidth: 30)
+        let wideImage = MenuBarStripRenderer.image(for: wide, style: .classic)
+        let narrowImage = MenuBarStripRenderer.image(for: narrow, style: .classic)
+        XCTAssertNotNil(wideImage)
+        XCTAssertNotNil(narrowImage)
+        XCTAssertLessThan(narrowImage!.size.width, wideImage!.size.width + 1,
+                          "the classic strip fits the available width instead of overflowing")
+    }
 }

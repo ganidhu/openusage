@@ -27,7 +27,17 @@ enum MenuBarStripRenderer {
     /// The pre-rebuild OpenUsage strip: bare provider glyphs and values, no account badges — one group
     /// per account, a single large value or a tight trailing stack for two.
     private static func classicImage(for content: MenuBarContent) -> NSImage? {
-        render(MenuBarClassicStrip(content: content), accessibilityText: content.accessibilityText)
+        // The accounts layout's fitting is conservative here — the badged columns it measures are
+        // never narrower than bare glyphs — so nothing it keeps can overflow the classic strip.
+        let fitted = MenuBarStripLayout.columns(for: content).flatMap(\.items)
+        guard !fitted.isEmpty else {
+            let fallback = (content.updateAvailable ? appIconWithUpdateDot : appIcon).copy() as? NSImage
+            fallback?.accessibilityDescription = content.accessibilityText
+            return fallback
+        }
+        var fittedContent = content
+        fittedContent.items = fitted
+        return render(MenuBarClassicStrip(content: fittedContent), accessibilityText: content.accessibilityText)
     }
 
     /// The classic compact glyph: up to four progress bars in a square. `nil` — so the caller falls
