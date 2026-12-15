@@ -44,13 +44,39 @@ enum MenuBarStripRenderer {
     /// back to the app icon — when no chosen metric is bounded, matching the original behavior.
     private static func barsImage(for content: MenuBarContent) -> NSImage? {
         let fractions = content.items.filter(\.isBounded).prefix(4).map(\.fraction)
-        guard !fractions.isEmpty else { return nil }
+        guard !fractions.isEmpty else {
+            guard content.updateAvailable else { return nil }
+            let fallback = appIconWithUpdateDot.copy() as? NSImage
+            fallback?.accessibilityDescription = content.accessibilityText
+            return fallback
+        }
         let renderer = ImageRenderer(content: MenuBarBars(fractions: fractions, side: 18))
         renderer.scale = 2
         guard let image = renderer.nsImage else { return nil }
         image.isTemplate = true
         image.accessibilityDescription = content.accessibilityText
-        return image
+        guard content.updateAvailable else { return image }
+        let dotted = withUpdateDot(image)
+        dotted?.accessibilityDescription = content.accessibilityText
+        return dotted ?? image
+    }
+
+    /// The update dot cut out of any template image's top-right corner, the same compositing as
+    /// `appIconWithUpdateDot`.
+    private static func withUpdateDot(_ base: NSImage) -> NSImage? {
+        let dotted = NSImage(size: base.size, flipped: false) { rect in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            base.draw(in: rect)
+            let dot = CGRect(x: rect.maxX - 5, y: rect.maxY - 5, width: 5, height: 5)
+            context.setBlendMode(.clear)
+            context.fillEllipse(in: dot.insetBy(dx: -1, dy: -1))
+            context.setBlendMode(.normal)
+            context.setFillColor(.black)
+            context.fillEllipse(in: dot)
+            return true
+        }
+        dotted.isTemplate = true
+        return dotted
     }
 
     private static func render<Content: View>(_ view: Content, accessibilityText: String) -> NSImage? {
@@ -181,6 +207,11 @@ private struct MenuBarClassicStrip: View {
 
     var body: some View {
         HStack(spacing: 11) {
+            if content.updateAvailable {
+                Image(nsImage: MenuBarStripRenderer.appIconWithUpdateDot)
+                    .renderingMode(.template)
+                    .frame(width: Self.glyphSide, height: Self.glyphSide)
+            }
             ForEach(groups, id: \.id) { group in
                 HStack(spacing: 4) {
                     glyph(group.provider)

@@ -101,4 +101,39 @@ final class MenuBarStyleTests: XCTestCase {
         XCTAssertLessThan(narrowImage!.size.width, wideImage!.size.width + 1,
                           "the classic strip fits the available width instead of overflowing")
     }
+    func testAReadingWithoutDataIsNotBoundedForBars() {
+        var noData = WidgetData(title: "Weekly", kind: .percent, used: 0, limit: 100)
+        noData.hasData = false
+        let account = DashboardAccount(personal, noData)
+        let items = MenuBarContentBuilder.items(accounts: [account], selected: ["claude@1.Weekly"])
+        XCTAssertEqual(items.first?.isBounded, false, "a reading with no data has no honest bar fill")
+    }
+
+    func testBarsFallsBackToTheDottedIconWhenNothingIsBoundedAndAnUpdateWaits() {
+        var spend = WidgetData(title: "Spend", kind: .dollars, used: 12)
+        spend.limit = nil
+        let account = DashboardAccount(personal, spend)
+        let items = MenuBarContentBuilder.items(accounts: [account], selected: ["claude@1.Spend"])
+        let content = MenuBarContent(items: items, updateAvailable: true)
+        let image = MenuBarStripRenderer.image(for: content, style: .bars)
+        XCTAssertNotNil(image, "the update alert survives the bars fallback")
+        XCTAssertEqual(image?.accessibilityDescription, content.accessibilityText)
+    }
+
+    func testBarsRendersTheUpdateDotOverBoundedReadings() {
+        let account = DashboardAccount(personal, limit("Weekly", used: 40))
+        let items = MenuBarContentBuilder.items(accounts: [account], selected: ["claude@1.Weekly"])
+        let dotted = MenuBarContent(items: items, updateAvailable: true)
+        XCTAssertNotNil(MenuBarStripRenderer.image(for: dotted, style: .bars))
+    }
+
+    func testClassicPrependsTheUpdateDot() {
+        let account = DashboardAccount(personal, limit("Weekly", used: 40))
+        let items = MenuBarContentBuilder.items(accounts: [account], selected: ["claude@1.Weekly"])
+        let plain = MenuBarContent(items: items)
+        let dotted = MenuBarContent(items: items, updateAvailable: true)
+        let plainWidth = MenuBarStripRenderer.image(for: plain, style: .classic)?.size.width ?? 0
+        let dottedWidth = MenuBarStripRenderer.image(for: dotted, style: .classic)?.size.width ?? 0
+        XCTAssertGreaterThan(dottedWidth, plainWidth, "the dotted icon prepends the classic strip")
+    }
 }
