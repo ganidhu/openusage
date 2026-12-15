@@ -29,7 +29,7 @@ final class MenuBarStripTrimTests: XCTestCase {
             item("claude.weekly", "Weekly", "87%"),
         ])
 
-        let image = try XCTUnwrap(MenuBarStripRenderer.image(for: content))
+        let image = try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts))
         var rect = CGRect(origin: .zero, size: image.size)
         let cgImage = try XCTUnwrap(image.cgImage(forProposedRect: &rect, context: nil, hints: nil))
         let bounds = try XCTUnwrap(MenuBarStripRenderer.visibleBounds(of: cgImage))
@@ -47,7 +47,7 @@ final class MenuBarStripTrimTests: XCTestCase {
         ])
 
         for content in [plain, badged] {
-            let image = try XCTUnwrap(MenuBarStripRenderer.image(for: content))
+            let image = try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts))
             XCTAssertLessThanOrEqual(image.size.height, Self.menuBarHeight, content.accessibilityText)
         }
     }
@@ -55,7 +55,7 @@ final class MenuBarStripTrimTests: XCTestCase {
     func testBadgesKeepTheSameGapBeforeTheValueAsPlainIcons() throws {
         func width(badge: String?) throws -> CGFloat {
             let content = MenuBarContent(items: [item("claude.weekly", "Weekly", "99%", badge: badge)])
-            return try XCTUnwrap(MenuBarStripRenderer.image(for: content)).size.width
+            return try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts)).size.width
         }
 
         let plain = try width(badge: nil)
@@ -70,10 +70,10 @@ final class MenuBarStripTrimTests: XCTestCase {
         var narrow = two
         narrow.availableWidth = try XCTUnwrap(MenuBarStripLayout.columns(for: one).first?.totalWidth)
 
-        let widths = try [one, two, narrow].map { try XCTUnwrap(MenuBarStripRenderer.image(for: $0)).size.width }
+        let widths = try [one, two, narrow].map { try XCTUnwrap(MenuBarStripRenderer.image(for: $0, style: .accounts)).size.width }
         XCTAssertGreaterThan(widths[1], widths[0] * 1.5, "two accounts should have separate marks")
         XCTAssertEqual(widths[2], widths[0])
-        XCTAssertEqual(MenuBarStripRenderer.image(for: narrow)?.accessibilityDescription, two.accessibilityText)
+        XCTAssertEqual(MenuBarStripRenderer.image(for: narrow, style: .accounts)?.accessibilityDescription, two.accessibilityText)
     }
 
     /// The system menu bar, with the room it leaves on a Mac without a notch.

@@ -8,7 +8,7 @@ import XCTest
 final class MenuBarUpdateIconTests: XCTestCase {
     func testAnUpdateWithNothingRunningOutDotsTheAppIconAtItsOwnSize() throws {
         let plain = MenuBarStripRenderer.appIcon
-        let dotted = try XCTUnwrap(MenuBarStripRenderer.image(for: MenuBarContent(items: [], updateAvailable: true)))
+        let dotted = try XCTUnwrap(MenuBarStripRenderer.image(for: MenuBarContent(items: [], updateAvailable: true), style: .accounts))
 
         XCTAssertEqual(dotted.size, plain.size)
         XCTAssertTrue(dotted.isTemplate)
@@ -29,8 +29,8 @@ final class MenuBarUpdateIconTests: XCTestCase {
         var updated = strip
         updated.updateAvailable = true
 
-        let without = try XCTUnwrap(MenuBarStripRenderer.image(for: strip))
-        let with = try XCTUnwrap(MenuBarStripRenderer.image(for: updated))
+        let without = try XCTUnwrap(MenuBarStripRenderer.image(for: strip, style: .accounts))
+        let with = try XCTUnwrap(MenuBarStripRenderer.image(for: updated, style: .accounts))
 
         XCTAssertGreaterThan(with.size.width, without.size.width + 20, "the app icon drew nothing")
         XCTAssertTrue(with.isTemplate)

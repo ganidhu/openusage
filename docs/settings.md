@@ -43,6 +43,9 @@ Click a limit's amount or reset on the dashboard to flip either one.
 Open the Display pane to change these options.
 From **All Usage → Customize**, click **Open Settings** to go there directly.
 
+- **Style.** Accounts (badged per-account columns, the default), Classic (the original bare
+  glyphs and values), or Bars (the original compact progress-bar glyph). See
+  [Menu bar → Style](menu-bar.md#style).
 - **Max Accounts Shown.** Choose 1 through 5 or All. The default is 3. Each account with
   [readings to show](menu-bar.md#max-accounts-shown) counts once, in All Usage order.
 - **Show Priority Only.** Show [selected readings](menu-bar.md#show-priority-only) only while they

@@ -6,6 +6,10 @@ struct MenuBarContent: Equatable {
         let provider: Provider
         let label: String
         let value: String
+        /// Fill of the reading's bar, 0...1 — only meaningful when `isBounded`. Drives the Bars style.
+        var fraction: Double = 0
+        /// Has a limit, so it can render as a bar. Unbounded values (raw spend, credits) cannot.
+        var isBounded = false
 
         var description: String { "\(provider.fullName) \(label) \(value)" }
     }
@@ -55,7 +59,8 @@ enum MenuBarContentBuilder {
             let readings = account.lines.compactMap { line -> MenuBarContent.Item? in
                 guard line.isSelected(in: selected), include(line) else { return nil }
                 let data = line.data
-                return .init(id: line.id, provider: account.provider, label: data.title, value: data.menuBarValue)
+                return .init(id: line.id, provider: account.provider, label: data.title, value: data.menuBarValue,
+                             fraction: data.fraction, isBounded: data.isBounded)
             }
             guard !readings.isEmpty else { continue }
             items.append(contentsOf: readings)

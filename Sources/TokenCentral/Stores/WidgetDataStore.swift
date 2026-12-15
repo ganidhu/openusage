@@ -67,6 +67,11 @@ final class WidgetDataStore {
         didSet { defaults.set(showsTotalSpend, forKey: TotalSpendSetting.key) }
     }
 
+    /// How the menu-bar item renders the chosen readings. See `MenuBarStyleSetting`.
+    var menuBarStyle: MenuBarStyle {
+        didSet { defaults.set(menuBarStyle.rawValue, forKey: MenuBarStyleSetting.key) }
+    }
+
     /// The limits that were burning fast at their last reading, with their window's reset. See `BurningFast`.
     private(set) var burningFastWindows: [String: Date] = [:]
 
@@ -101,6 +106,7 @@ final class WidgetDataStore {
         self.showsUseItOrLoseIt = defaults.bool(forKey: Self.priorityUseItOrLoseItKey, default: true)
         self.showsPaceMarks = defaults.bool(forKey: Self.paceMarksKey, default: false)
         self.showsTotalSpend = defaults.bool(forKey: TotalSpendSetting.key, default: true)
+        self.menuBarStyle = defaults.string(forKey: MenuBarStyleSetting.key).flatMap(MenuBarStyle.init(rawValue:)) ?? .accounts
         self.snapshots = cache.load(for: registry.providers)
         for (id, snapshot) in snapshots { providersByID[id]?.restore(snapshot) }
     }

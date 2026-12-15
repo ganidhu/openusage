@@ -68,7 +68,7 @@ final class MenuBarContentTests: XCTestCase {
         let selected: Set<String> = ["claude@1.Quiet", "claude@1.Spent"]
         XCTAssertEqual(strip(accounts, selected: selected).items.map(\.label), ["Quiet", "Spent"])
         XCTAssertTrue(strip(accounts).isEmpty)
-        XCTAssertNil(MenuBarStripRenderer.image(for: strip([])))
+        XCTAssertNil(MenuBarStripRenderer.image(for: strip([]), style: .accounts))
     }
 
     func testIndependentReadingsKeepTheirNamesAndAnUnavailableSlot() throws {
@@ -83,7 +83,7 @@ final class MenuBarContentTests: XCTestCase {
         XCTAssertTrue(content.accessibilityText.contains("Session —"))
         XCTAssertEqual(columns.compactMap(\.mark?.id), ["claude@1", "claude@2"])
         XCTAssertEqual(columns.last?.mark?.badge, "W")
-        let image = try XCTUnwrap(MenuBarStripRenderer.image(for: content))
+        let image = try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts))
         XCTAssertLessThanOrEqual(image.size.height, 22)
         XCTAssertTrue(image.isTemplate)
     }
@@ -128,7 +128,7 @@ final class MenuBarContentTests: XCTestCase {
         let columns = MenuBarStripLayout.columns(for: full)
         XCTAssertEqual(columns.map { $0.items.map(\.value) }, [["100%"], ["89%", "97%"], ["100%", "100%"]])
         XCTAssertEqual(columns.compactMap(\.mark?.badge), ["RA", "RB"])
-        let image = try XCTUnwrap(MenuBarStripRenderer.image(for: full))
+        let image = try XCTUnwrap(MenuBarStripRenderer.image(for: full, style: .accounts))
         XCTAssertLessThanOrEqual(image.size.width, 160)
         XCTAssertLessThanOrEqual(image.size.height, 22)
 
@@ -138,7 +138,7 @@ final class MenuBarContentTests: XCTestCase {
         let icon = strip(accounts, selected: selected, width: 0)
         XCTAssertTrue(visible(icon).isEmpty)
         XCTAssertEqual(icon.accessibilityText, full.accessibilityText)
-        XCTAssertEqual(MenuBarStripRenderer.image(for: icon)?.accessibilityDescription, icon.accessibilityText)
+        XCTAssertEqual(MenuBarStripRenderer.image(for: icon, style: .accounts)?.accessibilityDescription, icon.accessibilityText)
     }
 
     func testChangingTitlesOnlyChangesTheAccessibleDescription() throws {
@@ -147,7 +147,7 @@ final class MenuBarContentTests: XCTestCase {
                            limit("Gemini 5h", used: 30))
         let images = try [short, long].map { account in
             let content = strip([account], selected: Set(account.lines.map(\.id)))
-            return try XCTUnwrap(MenuBarStripRenderer.image(for: content))
+            return try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts))
         }
         XCTAssertNotEqual(images[0].accessibilityDescription, images[1].accessibilityDescription)
         let first = try XCTUnwrap(images[0].tiffRepresentation)
@@ -174,7 +174,7 @@ final class MenuBarContentTests: XCTestCase {
         let width = try XCTUnwrap(MenuBarStripLayout.columns(for: first).first?.totalWidth)
         let content = MenuBarContent(items: items, availableWidth: width)
         XCTAssertEqual(visible(content), [items[0]])
-        XCTAssertLessThanOrEqual(try XCTUnwrap(MenuBarStripRenderer.image(for: content)).size.width, width)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts)).size.width, width)
     }
 
     func testAvailableWidthUsesTheButtonPositionAndStopsAtTheNotchOrScreenEdge() {
@@ -192,7 +192,7 @@ final class MenuBarContentTests: XCTestCase {
             let content = strip(accounts, selected: Set(ids), width: CGFloat(width))
             let shown = visible(content).map(\.id)
             XCTAssertEqual(shown, Array(ids.prefix(shown.count)))
-            XCTAssertLessThanOrEqual(try XCTUnwrap(MenuBarStripRenderer.image(for: content)).size.width, CGFloat(width))
+            XCTAssertLessThanOrEqual(try XCTUnwrap(MenuBarStripRenderer.image(for: content, style: .accounts)).size.width, CGFloat(width))
         }
     }
 

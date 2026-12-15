@@ -15,6 +15,17 @@ You can also right-click a reading in All Usage and toggle **Show in Menu Bar**.
 A [unified reading](dashboard.md#unify-multiple-accounts) is checked if it’s selected on at
 least one account where it’s visible. Hidden readings keep their saved choices.
 
+## Style
+
+In **Settings → Display → Menu Bar**, **Style** chooses how the readings render:
+
+- **Accounts** — the default: per-account columns with the provider mark and its account badge.
+- **Classic** — the original OpenUsage strip: bare provider glyphs and values, no badges.
+- **Bars** — the original compact glyph: up to four progress bars in a square, for the first
+  checked readings that have a limit. When nothing checked has a limit, the app icon shows instead.
+
+The same checked readings, order, and width fitting apply in every style.
+
 ## Max Accounts Shown
 
 In **Settings → Display → Menu Bar**, choose **1** through **5** or **All**.

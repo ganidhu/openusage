@@ -223,11 +223,11 @@ final class StatusItemController: NSObject {
     /// Shows a strip only when its content changed: setting even an identical image costs a full
     /// status-item redraw through WindowServer on macOS 26+.
     struct StripGate {
-        private var shown: MenuBarContent?
+        private var shown: (content: MenuBarContent, style: MenuBarStyle)?
 
-        mutating func show(_ content: MenuBarContent, using show: (MenuBarContent) -> Void) {
-            guard content != shown else { return }
-            shown = content
+        mutating func show(_ content: MenuBarContent, style: MenuBarStyle, using show: (MenuBarContent) -> Void) {
+            guard shown?.content != content || shown?.style != style else { return }
+            shown = (content, style)
             show(content)
         }
     }
@@ -260,8 +260,9 @@ final class StatusItemController: NSObject {
     private func showStrip() {
         let items = container.hideFromScreenShare.isConcealing ? [] : container.dataStore.menuBarItems(using: container.layout)
         let content = MenuBarContent(items: items, updateAvailable: updater.availableUpdateVersion != nil, availableWidth: stripWidth)
-        stripGate.show(content) { content in
-            statusItem.button?.image = MenuBarStripRenderer.image(for: content) ?? MenuBarStripRenderer.appIcon
+        let style = container.dataStore.menuBarStyle
+        stripGate.show(content, style: style) { content in
+            statusItem.button?.image = MenuBarStripRenderer.image(for: content, style: style) ?? MenuBarStripRenderer.appIcon
         }
     }
 

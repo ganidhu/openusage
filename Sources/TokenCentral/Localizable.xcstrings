@@ -384,6 +384,16 @@
         }
       }
     },
+    "Accounts shows badged columns; Classic and Bars bring back the original strip.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「账户」显示带角标的分栏，「经典」和「进度条」恢复旧版菜单栏外观。"
+          }
+        }
+      }
+    },
     "Add %@": {
       "localizations": {
         "zh-Hans": {
@@ -620,6 +630,16 @@
         }
       }
     },
+    "Bars": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进度条"
+          }
+        }
+      }
+    },
     "Beta Updates": {
       "localizations": {
         "zh-Hans": {
@@ -812,6 +832,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择用量在仪表板和菜单栏中的显示方式。"
+          }
+        }
+      }
+    },
+    "Classic": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典"
           }
         }
       }
@@ -3580,6 +3610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "状态页面"
+          }
+        }
+      }
+    },
+    "Style": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "样式"
           }
         }
       }
