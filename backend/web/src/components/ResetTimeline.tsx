@@ -77,7 +77,13 @@ export function ResetTimeline({ accounts }: { accounts: Account[] }) {
           <GanttAxis position="bottom" />
           <GanttToday />
           <GanttGrid />
-          <GanttBars />
+          <GanttBars
+            endLabel={(row) =>
+              row.segments[0].end
+                ? `Resets ${new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(row.segments[0].end)}`
+                : ""
+            }
+          />
           <GanttTooltip />
         </GanttChart>
       </div>
