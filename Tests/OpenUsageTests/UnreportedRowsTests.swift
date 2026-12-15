@@ -20,6 +20,10 @@ final class UnreportedRowsTests: XCTestCase {
             for descriptor in runtime.widgetDescriptors {
                 guard case .window = descriptor.historyRow else { continue }
                 let data = store.data(for: descriptor)
+                if descriptor.hidesUnreadHistory {
+                    XCTAssertFalse(data.hasData, descriptor.kindScopedKey)
+                    continue
+                }
                 XCTAssertTrue(data.hasData, descriptor.kindScopedKey)
                 shown[descriptor.kindScopedKey] = data.unboundedDetail
             }

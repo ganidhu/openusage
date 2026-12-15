@@ -8,7 +8,8 @@ final class LayoutMigrationTests: XCTestCase {
 
         let claude = app.add(.claude)
         XCTAssertEqual(app.hidden(claude), ["extra", "sonnet"])
-        XCTAssertEqual(app.order(claude), ["session", "weekly", "sonnet", "extra", "fable", "rateLimitResets"])
+        XCTAssertEqual(app.order(claude), ["session", "weekly", "sonnet", "extra", "fable", "rateLimitResets", "duetCredit"],
+                       "a metric added after 0.7.x joins the end of the account's saved order")
 
         let codex = app.add(.codex)
         XCTAssertEqual(app.hidden(codex), ["last30", "spark", "sparkWeekly", "today", "yesterday"],
@@ -17,7 +18,7 @@ final class LayoutMigrationTests: XCTestCase {
                                           "creditLimit", "today", "yesterday", "last30"])
 
         let secondClaude = app.add(.claude)
-        XCTAssertEqual(app.order(secondClaude), ["session", "weekly", "sonnet", "fable", "extra", "rateLimitResets"],
+        XCTAssertEqual(app.order(secondClaude), ["session", "weekly", "duetCredit", "sonnet", "fable", "extra", "rateLimitResets"],
                        "a provider's later accounts start in declaration order")
         XCTAssertEqual(app.hidden(secondClaude), [], "a provider's later accounts start with every metric shown")
     }

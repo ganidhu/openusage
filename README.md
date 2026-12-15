@@ -32,7 +32,7 @@ The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates
 
 ## Supported Providers
 
-- **[Claude](docs/providers.md#claude)**: session, weekly, model limits, extra usage (Enterprise spend), rate-limit resets
+- **[Claude](docs/providers.md#claude)**: session, weekly, model limits, Duet credit and usage share, extra usage (Enterprise spend), rate-limit resets
 - **[ChatGPT](docs/providers.md#chatgpt)**: session, weekly, Spark, extra usage, credit limit, rate-limit resets, daily tokens
 - **[Grok Build](docs/providers.md#grok-build)**: total usage, model usage, extra usage, requests, credits, daily spend and tokens
 - **[Amp](docs/providers.md#amp)**: agent usage, orb hours, Amp Free, credits
@@ -43,7 +43,7 @@ The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates
 - **[Grok](docs/providers.md#grok)**: weekly limit, extra usage
 - **[Muse Code](docs/providers.md#muse-code)**: session, weekly
 - **[Ollama](docs/providers.md#ollama)**: session, weekly, monthly, extra usage, daily usage and tokens
-- **[OpenCode](docs/providers.md#opencode)**: session, weekly, monthly via Console sign-in or a Go API key
+- **[OpenCode](docs/providers.md#opencode)**: session, weekly, monthly, and daily cost/token history via Console sign-in or a Go API key
 - **[OpenRouter](docs/providers.md#openrouter)**: balance, spend, key limit, budget
 - **[Z.ai](docs/providers.md#zai)**: session, weekly, web searches, rate-limit resets
 - **[CLIProxyAPI hubs](docs/cliproxyapi.md)**: every Claude, ChatGPT, Devin, and Grok login on

@@ -85,6 +85,20 @@ enum DemoFactory {
             if descriptors[index].contains(where: { $0.historyRow != nil }) {
                 HistoryRow.append(to: &snapshot, for: descriptors[index], in: history(now: now, using: &random))
             }
+            if account.kind == .claude {
+                let duet = Double.random(in: 5...25, using: &random).rounded()
+                snapshot.productBreakdowns = ["weekly": ProductShareBreakdown(
+                    products: [
+                        .init(key: "claude_code", name: "Claude Code", sharePercent: 90 - duet),
+                        .init(key: "duet", name: "Claude Duet", sharePercent: duet),
+                        .init(key: "chat", name: "Chats", sharePercent: 5),
+                        .init(key: "cowork", name: "Cowork", sharePercent: 3),
+                        .init(key: "other", name: "Other", sharePercent: 2)
+                    ],
+                    asOf: now,
+                    windowStartedAt: now.addingTimeInterval(-3 * day)
+                )]
+            }
             snapshots[account.id] = snapshot
         }
         return snapshots

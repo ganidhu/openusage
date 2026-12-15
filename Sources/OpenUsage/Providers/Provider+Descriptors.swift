@@ -9,6 +9,8 @@ extension Provider {
             [
                 percent("session", "Session", startsOnFirstUse: true),
                 percent("weekly", "Weekly"),
+                metric("duetCredit", "Duet Credit", limit: 100,
+                       export: .init("duetCredit", unit: "usd")),
                 percent("sonnet", "Sonnet"),
                 percent("fable", "Fable"),
                 metric("extra", "Extra Usage", metricLabel: "Extra usage spent", limit: 100, valueWord: "spent",
@@ -108,7 +110,10 @@ extension Provider {
             [
                 percent("session", "Session", startsOnFirstUse: true),
                 percent("weekly", "Weekly"),
-                percent("monthly", "Monthly")
+                percent("monthly", "Monthly"),
+                history("today", .window(.today, .spend, then: .tokens), hidesWhenUnread: true),
+                history("yesterday", .window(.yesterday, .spend, then: .tokens), hidesWhenUnread: true),
+                history("last30", .window(.lastDays(30), .spend, then: .tokens), hidesWhenUnread: true)
             ]
         case .openrouter:
             [

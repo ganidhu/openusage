@@ -10,6 +10,8 @@ struct WidgetDescriptor: Identifiable, Hashable {
     /// What the command line exports for the row; nil exports nothing.
     let limitResource: LimitResourceDescriptor?
     var historyRow: HistoryRow?
+    /// Whether a missing history row stays hidden instead of reading as zero. A source can still report real zeroes.
+    var hidesUnreadHistory = false
 
     init(provider: Provider, key: String, metricLabel: String, sample: WidgetData, limitResource: LimitResourceDescriptor? = nil) {
         id = "\(provider.id).\(key)"
@@ -27,7 +29,7 @@ struct WidgetDescriptor: Identifiable, Hashable {
 
     /// What the row reads when the provider reports nothing for it; nil hides the row instead.
     var unreportedValues: [MetricValue]? {
-        guard case .window(_, let first, let then) = historyRow else { return nil }
+        guard !hidesUnreadHistory, case .window(_, let first, let then) = historyRow else { return nil }
         return [first, then].compactMap(\.self).map { $0.metricValue(0) }
     }
 

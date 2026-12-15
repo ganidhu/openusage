@@ -5,6 +5,7 @@ struct DashboardLiveRow: View {
     /// Read only by the resets row, when it builds its detail.
     var resetClaim: () -> ResetClaimService? = { nil }
     var breakdown: UsageBreakdown?
+    var productBreakdown: ProductShareBreakdown?
     var accountStatus = AccountStatus()
     var snapshotDate: Date?
     var onToggleMeterStyle: (() -> Void)?
@@ -12,6 +13,7 @@ struct DashboardLiveRow: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var hover = HoverPopoverState()
+    @State private var productHover = HoverPopoverState()
 
     var body: some View {
         Group {
@@ -23,7 +25,10 @@ struct DashboardLiveRow: View {
                 row(now: Date())
             }
         }
-        .onDisappear { hover.dismiss() }
+        .onDisappear {
+            hover.dismiss()
+            productHover.dismiss()
+        }
     }
 
     private func row(now: Date) -> some View {
@@ -36,6 +41,12 @@ struct DashboardLiveRow: View {
             resetTooltip: line.data.resetTooltip(now: now),
             figure: figure
         )
+        .productShareDetail(activeProductBreakdown, hover: productHover)
+    }
+
+    private var activeProductBreakdown: ProductShareBreakdown? {
+        guard line.data.resetsAt.map({ $0 > Date() }) ?? true else { return nil }
+        return productBreakdown
     }
 
     private var figure: (AnyView) -> AnyView {
@@ -76,5 +87,18 @@ struct DashboardLiveRow: View {
     private var resetsDetail: some View {
         RateLimitResetsDetail(data: line.data, service: resetClaim(), hover: hover)
             .padding(.vertical, 14)
+    }
+}
+
+private extension View {
+    /// A progress amount already toggles between used and left on click, so a product split opens by
+    /// hovering anywhere on its row instead of taking over that click.
+    @ViewBuilder
+    func productShareDetail(_ breakdown: ProductShareBreakdown?, hover: HoverPopoverState) -> some View {
+        if let breakdown {
+            hoverDetail(hover) { ProductShareBreakdownDetail(breakdown: breakdown) }
+        } else {
+            self
+        }
     }
 }

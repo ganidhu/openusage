@@ -8,6 +8,8 @@ struct ProviderSnapshot: Hashable, Sendable, Codable {
     var lines: [MetricLine]
     /// Range details read with these lines, keyed by descriptor key.
     var usageBreakdowns: [String: UsageBreakdown]?
+    /// Provider-reported product splits, keyed by descriptor key.
+    var productBreakdowns: [String: ProductShareBreakdown]?
     /// Row titles this reading renames, keyed by line label.
     var lineTitles: [String: String]?
     /// Claude's last reset-grants answer, so each reset keeps its kind and Use at launch.

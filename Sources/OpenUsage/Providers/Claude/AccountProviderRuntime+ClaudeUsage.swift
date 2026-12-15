@@ -36,7 +36,16 @@ extension AccountProviderRuntime {
         }
         if let resets = claudeResetsLine(session) { lines.append(resets) }
         let plan = session.planRead.value
-        return ProviderUsage(plan: plan, lines: lines, lineTitles: ClaudeUsageMapper.lineTitles(plan: plan))
+        var productBreakdowns: [String: ProductShareBreakdown] = [:]
+        if let weekly = try ClaudeUsageMapper.weeklyProductBreakdown(response) {
+            productBreakdowns["weekly"] = weekly
+        }
+        return ProviderUsage(
+            plan: plan,
+            lines: lines,
+            productBreakdowns: productBreakdowns,
+            lineTitles: ClaudeUsageMapper.lineTitles(plan: plan)
+        )
     }
 
     /// Reads the plan once an hour, apart from the usage read. Every reason a due read doesn't go out is

@@ -352,14 +352,20 @@ final class AccountProviderRuntime: ProviderRuntime {
         let client = OpenCodeUsageClient(http: http)
         var signIn: OAuthTokens?
         let response: HTTPResponse
+        let historyToken: String
+        let historyOrgID: String?
         if case .apiKey(let key) = credential {
             response = try await client.fetchUsage(token: key, orgID: nil)
+            historyToken = key
+            historyOrgID = nil
         } else {
             let read = try await authorizedRead(credential, grant: OpenCodeLogin.refresh) { tokens in
                 try await client.fetchUsage(token: tokens.accessToken, orgID: tokens.extras[OpenCodeLogin.orgKey])
             }
             signIn = read.tokens
             response = read.response
+            historyToken = read.tokens.accessToken
+            historyOrgID = read.tokens.extras[OpenCodeLogin.orgKey]
         }
         if response.statusCode == 403, OpenCodeUsageMapper.errorType(in: response) == "EntitlementError" {
             throw ProviderError.unavailable("No OpenCode Go subscription on this account.")
@@ -379,7 +385,11 @@ final class AccountProviderRuntime: ProviderRuntime {
             planRead = SecondaryRead()
             planRead.record(plan, at: now())
         }
-        return ProviderUsage(plan: planRead.value, lines: lines)
+        var usage = ProviderUsage(plan: planRead.value, lines: lines)
+        usage.history = await refreshHistory(using: OpenCodeHistorySource(
+            client: client, token: historyToken, orgID: historyOrgID, accountID: account.cardID
+        ))
+        return usage
     }
 
     private func refreshZAI(_ credential: AccountCredential) async throws -> ProviderUsage {
@@ -459,6 +469,7 @@ final class AccountProviderRuntime: ProviderRuntime {
         var snapshot = ProviderSnapshot(provider: provider, plan: usage.plan, lines: usage.lines, notice: usage.notice)
         if case .antigravity(let profile) = credential { snapshot.antigravityProfileID = profile.id }
         snapshot.lineTitles = usage.lineTitles.isEmpty ? nil : usage.lineTitles
+        snapshot.productBreakdowns = usage.productBreakdowns.isEmpty ? nil : usage.productBreakdowns
         if account.kind == .claude { snapshot.resetGrants = claudeResetGrants(claude.session) }
         HistoryRow.append(to: &snapshot, for: widgetDescriptors, in: usage.history)
         snapshot.usageHistory = usage.history
