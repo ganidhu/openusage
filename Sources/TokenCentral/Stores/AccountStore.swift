@@ -112,6 +112,13 @@ final class AccountStore {
         return account
     }
 
+    func setHidden(_ id: UUID, _ hidden: Bool) {
+        guard let index = accounts.firstIndex(where: { $0.id == id }), accounts[index].isHidden != hidden else { return }
+        accounts[index].isHidden = hidden
+        persist()
+        didChange?()
+    }
+
     func rename(_ id: UUID, to label: String) {
         guard let index = accounts.firstIndex(where: { $0.id == id }) else { return }
         accounts[index].label = Self.name(label, for: accounts[index].kind)

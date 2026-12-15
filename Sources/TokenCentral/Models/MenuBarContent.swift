@@ -27,11 +27,11 @@ extension WidgetDataStore {
     /// reading available to deselect even while the account has no value for it.
     func menuBarFamilies(using layout: LayoutStore) -> [DashboardFamily] {
         let selected = Set(layout.state.menuBarSelections.values.joined())
-        return families(in: layout.displayGroups, keeping: selected)
+        return families(in: layout.displayGroups, keeping: selected, includingHidden: true)
     }
 
     func menuBarItems(using layout: LayoutStore, now: Date = Date()) -> [MenuBarContent.Item] {
-        let accounts = menuBarFamilies(using: layout).flatMap(\.accounts)
+        let accounts = menuBarFamilies(using: layout).flatMap(\.accounts).filter { !$0.provider.isHidden }
         let selected = Set(accounts.flatMap { layout.menuBarIDs(for: $0) })
         return MenuBarContentBuilder.items(accounts: accounts, selected: selected, limit: layout.menuBarLimit) { line in
             !layout.menuBarPriorityOnly ||

@@ -113,6 +113,13 @@ it on the dashboard and choose **Hide**, to remove it from All Usage, Priority, 
 notifications. Turning it back on restores its previous menu bar selection. To remove it
 from just the menu bar, click **Customize** and uncheck it.
 
+## Hiding accounts
+
+In **Customize**, click the eye on an account's name to hide the account from All Usage, Priority
+and the menu bar while it stays signed in and keeps refreshing. Hidden accounts dim in Customize;
+click the eye again to bring one back. A hidden account also leaves its unified card, which hides
+once every account in it is hidden.
+
 ## Right-click menus
 
 - A provider: **Refresh**, **Manage Accounts…**, **Unify Multiple Accounts** (Claude and ChatGPT, with
