@@ -1,102 +1,84 @@
 import type { Account } from "../api";
+import { useState } from "react";
+import { GanttAxis, GanttBars, GanttChart, GanttGrid, GanttLabels, GanttScaleToggle, GanttToday, GanttTooltip, type GanttScaleName } from "./charts/gantt";
+import type { GanttConfig } from "./charts/gantt";
 
-type Row = {
-  accountKey: string;
-  accountName: string;
-  providerKind: string;
-  label: string;
-  windowStart: number;
-  resetAt: number;
-  used: number;
-  limit: number;
+type RowInput = {
+  id: string;
+  name: string;
+  segments: { start: Date; end: Date; kind: string; progress?: number }[];
 };
 
-function gapText(ms: number): string {
-  if (ms <= 0) return "resetting";
-  const minutes = Math.floor(ms / 60_000);
-  const days = Math.floor(minutes / 1440);
-  const hours = Math.floor((minutes % 1440) / 60);
-  if (days > 0) return `${days}d ${hours}h left`;
-  if (hours > 0) return `${hours}h ${minutes % 60}m left`;
-  return `${minutes}m left`;
+// Quota-consumption kinds, colored like the dashboard's usage bars.
+const CONFIG: GanttConfig = {
+  ok: { label: "In plenty", color: "#34c759" },
+  hot: { label: "Running low", color: "#ffd60a" },
+  critical: { label: "Nearly used up", color: "#ff453a" },
+  default: { color: "#4f8cff" },
+};
+
+function kindFor(consumption: number | null): string {
+  if (consumption === null) return "default";
+  if (consumption >= 0.9) return "critical";
+  if (consumption >= 0.7) return "hot";
+  return "ok";
 }
 
-function dayLabel(ms: number): string {
-  return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
-// One row per progress metric with a known reset, laid out like a timeline: the full window as a
-// dim track, the still-open part solid, and a shared now-line across every row.
+// One row per progress metric with a known reset: the segment spans the full quota window and its
+// fill is the consumed share, so a nearly full bar near its reset reads as pressure at a glance.
 export function ResetTimeline({ accounts }: { accounts: Account[] }) {
+  const [scale, setScale] = useState<GanttScaleName>("week");
   const now = Date.now();
-  const rows: Row[] = [];
+  const rows: RowInput[] = [];
   for (const account of accounts) {
     for (const line of account.snapshot?.lines ?? []) {
       if (line.type !== "progress" || !line.resetsAt) continue;
       const resetAt = new Date(line.resetsAt).getTime();
       if (!Number.isFinite(resetAt) || resetAt < now - 60_000) continue;
       const duration = line.periodDurationMs ?? 0;
+      const windowStart = duration > 0 ? resetAt - duration : now;
+      const consumption = line.limit > 0 ? Math.min(1, line.used / line.limit) : null;
       rows.push({
-        accountKey: account.account_key,
-        accountName: account.display_name,
-        providerKind: account.provider_kind,
-        label: line.label,
-        windowStart: duration > 0 ? resetAt - duration : now,
-        resetAt,
-        used: line.used,
-        limit: line.limit,
+        id: `${account.account_key}:${line.label}`,
+        name: `${account.display_name} · ${line.label}`,
+        segments: [
+          {
+            start: new Date(windowStart),
+            end: new Date(resetAt),
+            kind: kindFor(consumption),
+            ...(consumption === null ? {} : { progress: consumption }),
+          },
+        ],
       });
     }
   }
   if (rows.length === 0) return null;
-  rows.sort((a, b) => a.resetAt - b.resetAt);
-
-  const axisStart = now - 6 * 3_600_000;
-  const axisEnd = Math.max(...rows.map((row) => row.resetAt)) + 2 * 3_600_000;
-  const span = axisEnd - axisStart;
-  const at = (ms: number) => `${(100 * (ms - axisStart)) / span}%`;
-  const width = (from: number, to: number) => `${(100 * (to - from)) / span}%`;
-
-  const dayTicks: number[] = [];
-  const firstMidnight = new Date(now);
-  firstMidnight.setHours(24, 0, 0, 0);
-  for (let tick = firstMidnight.getTime(); tick < axisEnd; tick += 86_400_000) dayTicks.push(tick);
+  rows.sort((a, b) => (a.segments[0].end as Date).getTime() - (b.segments[0].end as Date).getTime());
 
   return (
     <section className="timeline">
       <h2>Reset Timeline</h2>
-      <div className="timeline-grid">
-        <div className="timeline-axis">
-          <span className="axis-spacer" />
-          <div className="axis-track">
-            {dayTicks.map((tick) => (
-              <span key={tick} className="axis-tick" style={{ left: at(tick) }}>
-                {dayLabel(tick)}
-              </span>
-            ))}
-          </div>
+      <div className="dark gantt-host">
+        <div className="gantt-toolbar">
+          <GanttScaleToggle value={scale} onValueChange={setScale} />
         </div>
-        {rows.map((row, index) => {
-          const open = Math.max(row.windowStart, now);
-          const ratio = row.limit > 0 ? row.used / row.limit : 0;
-          const tone = ratio >= 1 ? "crit" : ratio >= 0.9 ? "warn" : "ok";
-          return (
-            <div className="timeline-row" key={`${row.accountKey}:${row.label}:${index}`}>
-              <span className="timeline-name">
-                {row.accountName} · {row.label}
-              </span>
-              <div className="timeline-track">
-                <div className="timeline-window" style={{ left: at(Math.max(row.windowStart, axisStart)), width: width(Math.max(row.windowStart, axisStart), row.resetAt) }} />
-                <div className={`timeline-open ${tone}`} style={{ left: at(open), width: width(open, row.resetAt) }} />
-                <div className="timeline-reset" style={{ left: at(row.resetAt) }} />
-                <span className="timeline-gap" style={{ left: at(row.resetAt) }}>
-                  {gapText(row.resetAt - now)}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-        <div className="timeline-nowline" style={{ left: `calc(220px + (100% - 220px) * ${(now - axisStart) / span})` }} />
+        <GanttChart
+          data={rows}
+          config={CONFIG}
+          scale={scale}
+          onScaleChange={setScale}
+          defaultRevealed
+          rowHeight={36}
+          barHeight={16}
+          style={{ width: "100%" }}
+        >
+          <GanttLabels title="Metric" />
+          <GanttAxis position="top" />
+          <GanttToday />
+          <GanttGrid />
+          <GanttBars />
+          <GanttTooltip />
+        </GanttChart>
       </div>
     </section>
   );
