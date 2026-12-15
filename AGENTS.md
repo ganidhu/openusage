@@ -25,8 +25,6 @@ on the `tauri-legacy` branch. `main` ships via `.github/workflows/release.yml` (
   sign-off before tagging or cutting a release.
 - Beta releases use `-beta.N` tags and stay GitHub pre-releases on Sparkle's beta channel. Stable
   releases use plain tags and become GitHub "Latest".
-- Stable releases must carry forward the legacy `latest.json` so any remaining `0.6.x` installs can
-  still update to `v0.6.28`. `release.yml` handles this; verify it with the release-swift skill.
 - Never leave a release in Draft, and never ship blank notes: the release-swift skill generates the
   changelog and verifies the published release after every cut.
 - The appcast URL in `script/release.sh` and the Sparkle key pair in the `SPARKLE_PUBLIC_KEY` and
