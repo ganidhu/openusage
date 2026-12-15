@@ -110,7 +110,10 @@ extension Provider {
             [
                 percent("session", "Session", startsOnFirstUse: true),
                 percent("weekly", "Weekly"),
-                percent("monthly", "Monthly")
+                percent("monthly", "Monthly"),
+                history("today", .window(.today, .spend, then: .tokens), hidesWhenUnread: true),
+                history("yesterday", .window(.yesterday, .spend, then: .tokens), hidesWhenUnread: true),
+                history("last30", .window(.lastDays(30), .spend, then: .tokens), hidesWhenUnread: true)
             ]
         case .openrouter:
             [
