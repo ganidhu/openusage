@@ -125,6 +125,13 @@ struct WidgetGroupedListView: View {
         .reorderFrame(id: line.id)
     }
 
+    /// History rows (Today, Yesterday, Last 30 Days) sit apart from the limit rows above them.
+    private func startsHistory(_ line: DashboardLine, in account: DashboardAccount) -> Bool {
+        guard line.descriptor.historyRow != nil else { return false }
+        guard let first = account.lines.first(where: { $0.descriptor.historyRow != nil }), first.id == line.id else { return false }
+        return account.lines.contains { $0.descriptor.historyRow == nil }
+    }
+
     @ViewBuilder
     private func liveRow(_ line: DashboardLine, in account: DashboardAccount, family: DashboardFamily, status: AccountStatus) -> some View {
         if account.members.isEmpty {
@@ -149,6 +156,7 @@ struct WidgetGroupedListView: View {
                 )
             }
             .reorderFrame(id: line.id)
+            .padding(.top, startsHistory(line, in: account) ? DashboardGrid.historyGap : 0)
         } else {
             DashboardUnifiedRow(
                 line: line,
