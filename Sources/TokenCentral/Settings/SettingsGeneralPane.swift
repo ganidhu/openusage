@@ -16,7 +16,7 @@ struct SettingsGeneralPane: View {
     var body: some View {
         SettingsPage(title: "General", subtitle: "Set how TokenCentral starts, looks, and keeps your usage in sync.") {
             SettingsGroup("Startup") {
-                SettingsRow(icon: "power", title: "Launch at Login", subtitle: launchAtLogin.errorMessage) {
+                SettingsRow(icon: "power", title: "Launch at Login", verbatimSubtitle: launchAtLogin.errorMessage) {
                     Toggle("Launch at Login", isOn: Binding(
                         get: { launchAtLogin.isEnabled },
                         set: { launchAtLogin.update(to: $0) }
@@ -63,12 +63,12 @@ struct SettingsGeneralPane: View {
         SettingsGroup("Sync") {
             switch container.syncStore.signInState {
             case .signedOut:
-                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Sync to Web", subtitle: syncSubtitle) {
+                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Sync to Web", verbatimSubtitle: syncSubtitle) {
                     Button("Sign In with GAK…") { container.syncStore.signIn(openURL: openURL) }
                         .buttonStyle(TokenCentralKeycapPrimaryButtonStyle())
                 }
             case .awaitingApproval(let userCode, let verificationURL):
-                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Sign-in Code", subtitle: syncSubtitle) {
+                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Sign-in Code", verbatimSubtitle: syncSubtitle) {
                     HStack(spacing: 8) {
                         Text(userCode)
                             .font(.system(.body, design: .monospaced))
@@ -80,7 +80,7 @@ struct SettingsGeneralPane: View {
                     }
                 }
             case .signedIn(let userName):
-                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Sync to Web", subtitle: syncStatusSubtitle(userName)) {
+                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Sync to Web", verbatimSubtitle: syncStatusSubtitle(userName)) {
                     Button("Sign Out") { container.syncStore.signOut() }
                         .buttonStyle(TokenCentralSecondaryButtonStyle())
                 }
@@ -89,15 +89,15 @@ struct SettingsGeneralPane: View {
     }
 
     private var syncSubtitle: String? {
-        container.syncStore.errorMessage ?? "Push your usage to the web dashboard with your GAK account."
+        container.syncStore.errorMessage ?? String(localized: "Push your usage to the web dashboard with your GAK account.")
     }
 
     private func syncStatusSubtitle(_ userName: String?) -> String {
-        if container.syncStore.pushing { return "Signed in as \(userName ?? "GAK") — syncing…" }
+        if container.syncStore.pushing { return String(localized: "Signed in as \(userName ?? "GAK") — syncing…") }
         if let lastPushAt = container.syncStore.lastPushAt {
-            return "Signed in as \(userName ?? "GAK") — last synced \(lastPushAt.formatted(.relative(presentation: .named)))."
+            return String(localized: "Signed in as \(userName ?? "GAK") — last synced \(lastPushAt.formatted(.relative(presentation: .named))).")
         }
-        return "Signed in as \(userName ?? "GAK")."
+        return String(localized: "Signed in as \(userName ?? "GAK").")
     }
 
     @ViewBuilder

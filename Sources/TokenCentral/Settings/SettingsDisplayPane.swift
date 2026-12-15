@@ -38,7 +38,7 @@ struct SettingsDisplayPane: View {
             SettingsGroup("Unify Accounts") {
                 ForEach(Array(ProviderKind.unifiable.enumerated()), id: \.element) { index, kind in
                     if index > 0 { SettingsDivider() }
-                    SettingsRow(icon: "person.2", title: kind.displayName, subtitle: index == 0 ? "Show usage limits as if all accounts were one." : nil) {
+                    SettingsRow(icon: "person.2", title: LocalizedStringKey(kind.displayName), subtitle: index == 0 ? "Show usage limits as if all accounts were one." : nil) {
                         Toggle(kind.displayName, isOn: Binding(
                             get: { layout.unifiesAccounts(of: kind) },
                             set: { unifies in withAnimation(Motion.spring) { _ = layout.setUnifiesAccounts(unifies, of: kind) } }

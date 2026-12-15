@@ -119,13 +119,12 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在“优先”中显示“%@”"
+            "value": "%@列入优先"
           }
         }
       }
     },
     "%@ points at another copy of TokenCentral. Install points it at this one.": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -206,7 +205,6 @@
       }
     },
     "%lld%% left": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -326,6 +324,26 @@
         }
       }
     },
+    "About": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于"
+          }
+        }
+      }
+    },
+    "About Panel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于面板"
+          }
+        }
+      }
+    },
     "About TokenCentral": {
       "localizations": {
         "zh-Hans": {
@@ -397,7 +415,6 @@
       }
     },
     "Adds a global tokencentral command that prints the usage the app last fetched.": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -408,7 +425,6 @@
       }
     },
     "Advanced": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -429,7 +445,6 @@
       }
     },
     "Alerts": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -513,7 +528,6 @@
       }
     },
     "Appearance": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -559,6 +573,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "自动"
+          }
+        }
+      }
+    },
+    "BEHAVIOR": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行为"
           }
         }
       }
@@ -756,6 +780,16 @@
         }
       }
     },
+    "Choose how usage reads in the dashboard and the menu bar.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择用量在仪表板和菜单栏中的显示方式。"
+          }
+        }
+      }
+    },
     "Claude didn’t return your profile. Click Try Again to sign in again.": {
       "localizations": {
         "zh-Hans": {
@@ -797,7 +831,6 @@
       }
     },
     "Command Line": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1077,6 +1110,16 @@
         }
       }
     },
+    "Credits and acknowledgments.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制作人员与致谢。"
+          }
+        }
+      }
+    },
     "Critical": {
       "localizations": {
         "zh-Hans": {
@@ -1147,8 +1190,17 @@
         }
       }
     },
+    "Decide which limits surface in Priority and which ones notify you.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "决定哪些限制显示在“优先”中，以及哪些通知你。"
+          }
+        }
+      }
+    },
     "Default Tab": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1219,7 +1271,6 @@
       }
     },
     "Display": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1483,7 +1534,6 @@
       }
     },
     "General": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1499,6 +1549,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "获取 API 密钥"
+          }
+        }
+      }
+    },
+    "Get early access builds before they go stable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在稳定版发布前获取早期测试版本。"
           }
         }
       }
@@ -1534,7 +1594,6 @@
       }
     },
     "Global Shortcut": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1608,8 +1667,17 @@
         }
       }
     },
+    "Hide usage and account names from screen recordings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在屏幕共享和录制时隐藏用量与账户名称。"
+          }
+        }
+      }
+    },
     "How much detail TokenCentral writes to the macOS log. Choose Debug while you reproduce a problem.": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1789,6 +1857,16 @@
         }
       }
     },
+    "Links": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "链接"
+          }
+        }
+      }
+    },
     "Loading Breakdown…": {
       "localizations": {
         "zh-Hans": {
@@ -1800,7 +1878,6 @@
       }
     },
     "Log Level": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1861,7 +1938,6 @@
       }
     },
     "Max Accounts Shown": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -1882,7 +1958,6 @@
       }
     },
     "Menu Bar": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -2122,6 +2197,16 @@
         }
       }
     },
+    "Notifications": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        }
+      }
+    },
     "Notifications are off for TokenCentral in %@.": {
       "extractionState": "stale",
       "localizations": {
@@ -2158,7 +2243,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@”通知"
+            "value": "通知%@"
           }
         }
       }
@@ -2485,7 +2570,6 @@
       }
     },
     "Privacy": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -2501,6 +2585,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐私模式"
+          }
+        }
+      }
+    },
+    "Privacy, the terminal helper, and diagnostic detail.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私、终端助手和诊断详情。"
+          }
+        }
+      }
+    },
+    "Push your usage to the web dashboard with your GAK account.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用你的 GAK 账户将用量推送到网页仪表板。"
           }
         }
       }
@@ -2816,7 +2920,6 @@
       }
     },
     "Reset Times": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -2956,6 +3059,16 @@
         }
       }
     },
+    "Set how TokenCentral starts, looks, and keeps your usage in sync.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置 TokenCentral 的启动方式、外观和用量同步。"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "zh-Hans": {
@@ -2987,7 +3100,6 @@
       }
     },
     "Share additional anonymous usage stats that tell the team where to improve.": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3028,7 +3140,6 @@
       }
     },
     "Show Usage As": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3079,6 +3190,26 @@
         }
       }
     },
+    "Show only limits that need attention based on your set thresholds.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅显示达到你所设阈值的限制。"
+          }
+        }
+      }
+    },
+    "Show or hide the popover from anywhere.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随处显示或隐藏弹出窗口。"
+          }
+        }
+      }
+    },
     "Show usage limits as if all accounts were one": {
       "extractionState": "stale",
       "localizations": {
@@ -3086,6 +3217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "合并显示同一服务商下多个账户的用量限额"
+          }
+        }
+      }
+    },
+    "Show usage limits as if all accounts were one.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将所有账户的用量限制合并显示。"
           }
         }
       }
@@ -3201,7 +3342,6 @@
       }
     },
     "Sign-in Code": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3282,6 +3422,42 @@
         }
       }
     },
+    "Signed in as %@ — last synced %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Signed in as %1$@ — last synced %2$@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登录为 %@，上次同步于 %@。"
+          }
+        }
+      }
+    },
+    "Signed in as %@ — syncing…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登录为 %@，正在同步…"
+          }
+        }
+      }
+    },
+    "Signed in as %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登录为 %@。"
+          }
+        }
+      }
+    },
     "Signed in at %@": {
       "localizations": {
         "zh-Hans": {
@@ -3315,6 +3491,16 @@
     "Sonnet": {
       "shouldTranslate": false
     },
+    "Source Code": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源代码"
+          }
+        }
+      }
+    },
     "Spark": {
       "shouldTranslate": false
     },
@@ -3338,6 +3524,16 @@
         }
       }
     },
+    "Startup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动"
+          }
+        }
+      }
+    },
     "Status Page": {
       "localizations": {
         "zh-Hans": {
@@ -3349,7 +3545,6 @@
       }
     },
     "Sync": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3370,7 +3565,6 @@
       }
     },
     "Sync to Web": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3423,6 +3617,9 @@
         }
       }
     },
+    "TOKENCENTRAL": {
+      "shouldTranslate": false
+    },
     "Team Spend": {
       "localizations": {
         "zh-Hans": {
@@ -3444,7 +3641,6 @@
       }
     },
     "Terminal Helper": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3584,12 +3780,32 @@
         }
       }
     },
+    "The build running on this Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上运行的版本。"
+          }
+        }
+      }
+    },
     "The bundled terminal helper couldn't be found. Reinstall TokenCentral and try again.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "找不到内置的终端助手。请重新安装 TokenCentral 后再试。"
+          }
+        }
+      }
+    },
+    "The dashboard tab the popover opens on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "弹出窗口打开时默认显示的标签页。"
           }
         }
       }
@@ -3695,7 +3911,6 @@
       }
     },
     "Theme": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3786,7 +4001,6 @@
       }
     },
     "Thresholds": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3797,7 +4011,6 @@
       }
     },
     "Time Format": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -3907,6 +4120,16 @@
         }
       }
     },
+    "TokenCentral is a fork of OpenUsage.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TokenCentral 是 OpenUsage 的分支。"
+          }
+        }
+      }
+    },
     "TokenCentral no longer reads your local accounts automatically. Add back any account you'd like it to track. Even multiple of the same provider!": {
       "localizations": {
         "zh-Hans": {
@@ -3987,6 +4210,16 @@
         }
       }
     },
+    "Tune TokenCentral to fit the way you work.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整 TokenCentral 以适应你的工作方式。"
+          }
+        }
+      }
+    },
     "URL": {
       "localizations": {
         "zh-Hans": {
@@ -4008,7 +4241,6 @@
       }
     },
     "Unify Accounts": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -4058,6 +4290,16 @@
         }
       }
     },
+    "Update Now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即更新"
+          }
+        }
+      }
+    },
     "Update available": {
       "localizations": {
         "zh-Hans": {
@@ -4069,7 +4311,6 @@
       }
     },
     "Updates": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -4090,7 +4331,6 @@
       }
     },
     "Usage": {
-      "extractionState": "stale",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -4180,6 +4420,26 @@
         }
       }
     },
+    "Version": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本"
+          }
+        }
+      }
+    },
+    "Version details, updates, and the small print.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本详情、更新与细则。"
+          }
+        }
+      }
+    },
     "View All Usage": {
       "localizations": {
         "zh-Hans": {
@@ -4240,6 +4500,16 @@
         }
       }
     },
+    "Website": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站"
+          }
+        }
+      }
+    },
     "Week Through %@": {
       "localizations": {
         "zh-Hans": {
@@ -4291,6 +4561,16 @@
         }
       }
     },
+    "When a limit turns critically low.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当限制降至临界低位时。"
+          }
+        }
+      }
+    },
     "When a limit turns into a priority": {
       "extractionState": "stale",
       "localizations": {
@@ -4302,6 +4582,16 @@
         }
       }
     },
+    "When a limit turns into a priority.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当限制变为优先项时。"
+          }
+        }
+      }
+    },
     "Where usage would be at an even pace": {
       "extractionState": "stale",
       "localizations": {
@@ -4309,6 +4599,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "标出匀速使用时当前应达到的位置"
+          }
+        }
+      }
+    },
+    "Where usage would be at an even pace.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "均匀使用节奏下用量应在的位置。"
           }
         }
       }

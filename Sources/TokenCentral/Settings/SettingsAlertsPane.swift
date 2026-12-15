@@ -18,22 +18,22 @@ struct SettingsAlertsPane: View {
         SettingsPage(title: "Alerts", subtitle: "Decide which limits surface in Priority and which ones notify you.") {
             SettingsGroup("Thresholds") {
                 SettingsRow(icon: "exclamationmark.triangle", title: "Warning", subtitle: "When a limit turns into a priority.") {
-                    TokenCentralMenuPicker(options: PriorityLimits.warningOptions, selection: $dataStore.priorityLimits.warning) { "\($0)% left" }
+                    TokenCentralMenuPicker(options: PriorityLimits.warningOptions, selection: $dataStore.priorityLimits.warning) { String(localized: "\($0)% left") }
                 }
                 SettingsDivider()
                 SettingsRow(icon: "exclamationmark.octagon", title: "Critical", subtitle: "When a limit turns critically low.") {
-                    TokenCentralMenuPicker(options: PriorityLimits.criticalOptions, selection: $dataStore.priorityLimits.critical) { "\($0)% left" }
+                    TokenCentralMenuPicker(options: PriorityLimits.criticalOptions, selection: $dataStore.priorityLimits.critical) { String(localized: "\($0)% left") }
                 }
             }
 
             SettingsGroup("Notifications") {
-                alertRow(icon: "exclamationmark.triangle.fill", title: "Warning", subtitle: "When a limit turns into a priority.", priority: nil, notify: $warningAlert, severity: .warning)
+                alertRow(icon: "exclamationmark.triangle.fill", title: String(localized: "Warning"), subtitle: "When a limit turns into a priority.", priority: nil, notify: $warningAlert, severity: .warning)
                 SettingsDivider()
-                alertRow(icon: "exclamationmark.octagon.fill", title: "Critical", subtitle: "When a limit turns critically low.", priority: nil, notify: $criticalAlert, severity: .critical)
+                alertRow(icon: "exclamationmark.octagon.fill", title: String(localized: "Critical"), subtitle: "When a limit turns critically low.", priority: nil, notify: $criticalAlert, severity: .critical)
                 SettingsDivider()
-                alertRow(icon: "flame.fill", title: "Burning Fast", subtitle: "Will run out before it resets.", priority: $dataStore.showsBurningFast, notify: $burningFastAlert, severity: .warning)
+                alertRow(icon: "flame.fill", title: String(localized: "Burning Fast"), subtitle: "Will run out before it resets.", priority: $dataStore.showsBurningFast, notify: $burningFastAlert, severity: .warning)
                 SettingsDivider()
-                alertRow(icon: "hourglass.tophalf.filled", title: "Use It or Lose It", subtitle: "Over 50% left a day before its reset.", priority: $dataStore.showsUseItOrLoseIt, notify: $useItOrLoseIt, severity: .normal)
+                alertRow(icon: "hourglass.tophalf.filled", title: String(localized: "Use It or Lose It"), subtitle: "Over 50% left a day before its reset.", priority: $dataStore.showsUseItOrLoseIt, notify: $useItOrLoseIt, severity: .normal)
             }
 
             if notificationsDenied {
@@ -51,10 +51,10 @@ struct SettingsAlertsPane: View {
     private func alertRow(
         icon: String, title: String, subtitle: String, priority: Binding<Bool>?, notify: Binding<Bool>, severity: WidgetData.MeterSeverity
     ) -> some View {
-        SettingsRow(icon: icon, title: title, subtitle: subtitle) {
+        SettingsRow(icon: icon, title: LocalizedStringKey(title), subtitle: LocalizedStringKey(subtitle)) {
             HStack(spacing: 14) {
                 VStack(spacing: 2) {
-                    Toggle("\(title) in Priority", isOn: priority ?? .constant(true))
+                    Toggle(String(localized: "\(title) in Priority"), isOn: priority ?? .constant(true))
                         .disabled(priority == nil)
                         .labelsHidden()
                     Text("Priority")
@@ -62,7 +62,7 @@ struct SettingsAlertsPane: View {
                         .foregroundStyle(TokenCentralSettingsTheme.tertiaryText)
                 }
                 VStack(spacing: 2) {
-                    Toggle("Notify About \(title)", isOn: notify)
+                    Toggle(String(localized: "Notify About \(title)"), isOn: notify)
                         .labelsHidden()
                         .onChange(of: notify.wrappedValue) { _, enabled in
                             if enabled { checkNotificationPermission() }

@@ -30,7 +30,7 @@ struct SettingsAdvancedPane: View {
             }
 
             SettingsGroup("Command Line") {
-                SettingsRow(icon: "terminal", title: "Terminal Helper", subtitle: cliSubtitle) {
+                SettingsRow(icon: "terminal", title: "Terminal Helper", verbatimSubtitle: cliSubtitle) {
                     switch commandLineTool.status {
                     case .installed:
                         Button("Uninstall") { commandLineTool.uninstall() }
@@ -56,14 +56,14 @@ struct SettingsAdvancedPane: View {
 
     private var cliSubtitle: String {
         if commandLineTool.status == .conflict {
-            return "\(commandLineTool.destinationPath) already exists and wasn't installed by TokenCentral."
+            return String(localized: "\(commandLineTool.destinationPath) already exists and wasn't installed by TokenCentral.")
         }
         if let errorMessage = commandLineTool.errorMessage {
             return errorMessage
         }
         if case .linkedToAnotherCopy = commandLineTool.status {
-            return "\(commandLineTool.destinationPath) points at another copy of TokenCentral. Install points it at this one."
+            return String(localized: "\(commandLineTool.destinationPath) points at another copy of TokenCentral. Install points it at this one.")
         }
-        return "Adds a global tokencentral command that prints the usage the app last fetched."
+        return String(localized: "Adds a global tokencentral command that prints the usage the app last fetched.")
     }
 }

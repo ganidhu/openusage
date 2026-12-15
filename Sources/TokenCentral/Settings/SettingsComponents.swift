@@ -282,14 +282,14 @@ private struct SettingsContentFrameKey: PreferenceKey {
 }
 
 struct SettingsPage<Content: View>: View {
-    let title: String
-    let subtitle: String?
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey?
     let content: Content
 
     @State private var contentFrame: CGRect = .zero
     @State private var viewportHeight: CGFloat = 0
 
-    init(title: String, subtitle: String? = nil, @ViewBuilder content: () -> Content) {
+    init(title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.subtitle = subtitle
         self.content = content()
@@ -376,17 +376,17 @@ struct SettingsPage<Content: View>: View {
         .padding(.bottom, 3)
     }
 
-    private var defaultSubtitle: String {
+    private var defaultSubtitle: LocalizedStringKey {
         "Tune TokenCentral to fit the way you work."
     }
 }
 
 struct SettingsGroup<Content: View>: View {
-    let title: String?
+    let title: LocalizedStringKey?
     let content: Content
     @State private var isHovered = false
 
-    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.content = content()
     }
@@ -395,7 +395,8 @@ struct SettingsGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if let title {
                 HStack {
-                    Text(title.uppercased())
+                    Text(title)
+                        .textCase(.uppercase)
                         .font(.system(size: 9.5, weight: .bold))
                         .tracking(0.95)
                         .foregroundStyle(TokenCentralSettingsTheme.secondaryText)
@@ -445,15 +446,15 @@ struct SettingsGroup<Content: View>: View {
 
 struct SettingsRow<Accessory: View>: View {
     let icon: String
-    let title: String
-    let subtitle: String?
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey?
     let accentedIcon: Bool
     let accessory: Accessory
 
     init(
         icon: String,
-        title: String,
-        subtitle: String? = nil,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey? = nil,
         accentedIcon: Bool = false,
         @ViewBuilder accessory: () -> Accessory
     ) {
@@ -462,6 +463,24 @@ struct SettingsRow<Accessory: View>: View {
         self.subtitle = subtitle
         self.accentedIcon = accentedIcon
         self.accessory = accessory()
+    }
+
+    /// Rows whose subtitle is dynamic or already localized — error messages, statuses.
+    /// A catalog miss renders the key as written, so the text shows verbatim.
+    init(
+        icon: String,
+        title: LocalizedStringKey,
+        verbatimSubtitle: String?,
+        accentedIcon: Bool = false,
+        @ViewBuilder accessory: () -> Accessory
+    ) {
+        self.init(
+            icon: icon,
+            title: title,
+            subtitle: verbatimSubtitle.map { value in LocalizedStringKey(value) },
+            accentedIcon: accentedIcon,
+            accessory: accessory
+        )
     }
 
     var body: some View {

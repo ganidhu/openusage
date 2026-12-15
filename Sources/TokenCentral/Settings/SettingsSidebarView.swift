@@ -53,7 +53,7 @@ struct SettingsSidebarView: View {
         .padding(.bottom, 28)
     }
 
-    private func navigationGroup(_ label: String, sections: [SettingsSection]) -> some View {
+    private func navigationGroup(_ label: LocalizedStringKey, sections: [SettingsSection]) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label)
                 .font(.system(size: 8.5, weight: .bold))
