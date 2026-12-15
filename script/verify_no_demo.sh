@@ -31,7 +31,7 @@ for binary in "$@"; do
   /usr/bin/nm "$binary" > "$inspection_dir/symbols"
   /usr/bin/strings -a "$binary" > "$inspection_dir/strings"
   assert_no_matches "$binary" symbols -Eq \
-    '\$s9TokenCentral[0-9]+(Demo|DevelopmentData)' \
+    '\$s12TokenCentral[0-9]+(Demo|DevelopmentData)' \
     "$inspection_dir/symbols"
   assert_no_matches "$binary" 'data or controls' -Fqx \
     -e 'com.ganidhu.tokencentral.dev.demo' \
