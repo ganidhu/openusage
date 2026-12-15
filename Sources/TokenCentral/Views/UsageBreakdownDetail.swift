@@ -25,7 +25,7 @@ struct UsageBreakdownDetail: View {
                 if case .reported(let breakdown) = content, !breakdown.isEmpty {
                     CopyFeedbackButton(accessibilityLabel: String(localized: "Copy \(breakdown.archivedTitle() ?? String(localized: breakdown.window.title)) Usage"), action: { onCopy(breakdown, figure) })
                         .padding(4)
-                        .background(Theme.controlFill, in: Circle())
+                        .background(Theme.controlFill, in: Theme.controlShape)
                         .padding(10)
                 }
             }
@@ -136,7 +136,7 @@ struct UsageBreakdownContent: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 if let onPickFigure, breakdown.modelFigures.count > 1 {
-                    CapsuleSegments(
+                    GliderSegments(
                         options: breakdown.modelFigures.map { ($0, $0.label) },
                         selection: Binding(get: { shownFigure }, set: { onPickFigure($0) }),
                         height: 22,

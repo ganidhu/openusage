@@ -4,7 +4,7 @@ import os
 @testable import TokenCentral
 
 @MainActor
-final class CapsuleSegmentsTests: QuietWindowTestCase {
+final class GliderSegmentsTests: QuietWindowTestCase {
     /// Only the thumb slides: the content a segment picks swaps at once, as under a native segmented
     /// control. It used to change inside the thumb's spring, which cross-faded Priority and All Usage.
     func testPickingASegmentSwapsTheContentWithoutAnimating() async throws {
@@ -42,7 +42,7 @@ private struct SegmentsAndContent: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            CapsuleSegments(options: [("A", "A"), ("B", "B")], selection: Bindable(model).selection, selectsOnPress: selectsOnPress)
+            GliderSegments(options: [("A", "A"), ("B", "B")], selection: Bindable(model).selection, selectsOnPress: selectsOnPress)
             Text(model.selection)
                 .modifier(ContentProgress(value: model.selection == "B" ? 1 : 0))
         }
