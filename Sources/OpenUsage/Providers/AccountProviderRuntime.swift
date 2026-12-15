@@ -472,6 +472,7 @@ final class AccountProviderRuntime: ProviderRuntime {
         snapshot.productBreakdowns = usage.productBreakdowns.isEmpty ? nil : usage.productBreakdowns
         if account.kind == .claude { snapshot.resetGrants = claudeResetGrants(claude.session) }
         HistoryRow.append(to: &snapshot, for: widgetDescriptors, in: usage.history)
+        snapshot.usageHistory = usage.history
         return snapshot
     }
 }

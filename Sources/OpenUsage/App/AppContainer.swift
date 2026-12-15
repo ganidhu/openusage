@@ -14,6 +14,7 @@ final class AppContainer {
     let hideFromScreenShare: HideFromScreenShareSetting
     let telemetry: TelemetryRecorder
     let hubs: CLIProxyHubSync
+    let syncStore: UsageSyncStore
     private(set) var isRefreshingNow = false
     @ObservationIgnored private let makeRuntimes: RuntimeFactory
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
@@ -31,6 +32,7 @@ final class AppContainer {
         http: any HTTPClient = URLSessionHTTPClient(),
         telemetry sink: any TelemetrySink,
         telemetryDefaults: UserDefaults,
+        syncVault: (any UsageSyncVault)? = nil,
         runtimeFactory: RuntimeFactory? = nil
     ) {
         self.accounts = accounts
@@ -41,6 +43,7 @@ final class AppContainer {
         let hubGate = CLIProxyHubGate()
         let hubs = CLIProxyHubSync(accounts: accounts, client: CLIProxyHubClient(http: http, gate: hubGate))
         self.hubs = hubs
+        self.syncStore = UsageSyncStore(vault: syncVault ?? KeychainUsageSyncVault(), defaults: defaults)
         let makeRuntimes: RuntimeFactory = runtimeFactory ?? { currentAccounts, existing in
             ProviderCatalog.make(
                 accounts: currentAccounts, vault: accounts.credentialVault, hubKeys: accounts.hubKeys, http: http, hubGate: hubGate,
@@ -161,15 +164,33 @@ final class AppContainer {
         defer { isRefreshingNow = false }
         await hubs.syncDue(maxAge: 0)
         await dataStore.refreshAll(force: true)
+        pushSync()
+    }
+
+    /// Hands the latest snapshots to sync, keyed stably per account. The store debounces and skips
+    /// unchanged payloads, so calling this after every pass costs nothing when nothing moved.
+    func pushSync() {
+        syncStore.push(snapshots: Self.syncEntries(in: dataStore))
+    }
+
+    static func syncEntries(in dataStore: WidgetDataStore) -> [(accountKey: String, providerKind: String, snapshot: ProviderSnapshot)] {
+        dataStore.snapshots.compactMap { id, snapshot in
+            guard let runtime = dataStore.providersByID[id] else { return nil }
+            let kind = runtime.provider.kind.rawValue
+            var entry = snapshot
+            entry.displayName = runtime.provider.storedFullName
+            return (accountKey: "\(kind):\(id)", providerKind: kind, snapshot: entry)
+        }
     }
 
     func startRefreshing() {
         guard refreshTask == nil else { return }
         // The loop holds what it reads, never the container, so releasing the container ends it.
-        refreshTask = Task { [hubs, dataStore, quotaNotifications, layout, defaults, telemetry] in
+        refreshTask = Task { [hubs, dataStore, quotaNotifications, layout, defaults, telemetry, syncStore] in
             while !Task.isCancelled {
                 await hubs.syncDue()
                 await dataStore.refreshAll()
+                syncStore.push(snapshots: Self.syncEntries(in: dataStore))
                 await quotaNotifications.evaluate(
                     layout.visibleDescriptors,
                     data: dataStore.data(for:),

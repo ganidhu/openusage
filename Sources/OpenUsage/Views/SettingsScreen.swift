@@ -78,7 +78,58 @@ struct SettingsScreen: View {
                 .onChange(of: appearance) { AppearanceSetting.applyCurrent() }
             picker("Time Format", selection: $timeFormat, options: TimeFormatSetting.allCases.map { ($0, $0.label) })
         }
+        syncSection
         updatesSection
+    }
+
+    @ViewBuilder
+    private var syncSection: some View {
+        Section {
+            switch container.syncStore.signInState {
+            case .signedOut:
+                HStack {
+                    Text("Sync to Web")
+                    Spacer()
+                    Button("Sign In with GAK…") { container.syncStore.signIn(openURL: openURL) }
+                }
+            case .awaitingApproval(let userCode, let verificationURL):
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        Text(userCode)
+                            .font(.system(.body, design: .monospaced))
+                            .textSelection(.enabled)
+                        Button("Open GAK…") { openURL(verificationURL) }
+                        Button("Cancel") { container.syncStore.cancelSignIn() }
+                    }
+                } label: {
+                    Text("Sign-in Code")
+                }
+            case .signedIn(let userName):
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        if container.syncStore.pushing {
+                            Text("Syncing…").foregroundStyle(.secondary)
+                        } else if let lastPushAt = container.syncStore.lastPushAt {
+                            Text("Synced \(lastPushAt, style: .relative)").foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Sign Out") { container.syncStore.signOut() }
+                    }
+                } label: {
+                    Text("Sync to Web")
+                }
+                .onChange(of: container.syncStore.lastPushAt) { _, _ in }
+                if let userName {
+                    LabeledContent("Signed In As") { Text(userName).foregroundStyle(.secondary) }
+                }
+            }
+        } header: {
+            Text("Sync")
+        } footer: {
+            if let errorMessage = container.syncStore.errorMessage {
+                SettingsNote(errorMessage)
+            }
+        }
     }
 
     @ViewBuilder

@@ -8,7 +8,7 @@ final class DisplaySettingsTests: QuietWindowTestCase {
     /// General ends with Appearance then Updates, and Alerts opens with Thresholds above Alerts.
     func testGeneralAndAlertsListTheirHeadingsAndPickersInOrder() async throws {
         let tabs: [(SettingsTab, [String])] = [
-            (.general, [DashboardTab.priority.label, "Appearance", AppearanceSetting.system.label, TimeFormatSetting.auto.label, "Updates"]),
+            (.general, [DashboardTab.priority.label, "Appearance", AppearanceSetting.system.label, TimeFormatSetting.auto.label, "Sync", "Updates"]),
             (.alerts, ["Thresholds", "30% left", "10% left", "Alerts"]),
         ]
         for (tab, expected) in tabs { try await assertHeadingsAndPickers(tab, expected) }

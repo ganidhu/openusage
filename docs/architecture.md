@@ -26,6 +26,7 @@ It uses Swift 6 with strict concurrency, and SwiftUI inside an AppKit status ite
 | `AccountRenameStore` | Which account name is being edited. |
 | `TelemetryRecorder` | The daily ping and optional daily provider account counts. |
 | `HideFromScreenShareSetting` | The Privacy Mode switch. |
+| `UsageSyncStore` | The GAK sign-in that backs sync, and the pushes that carry each refresh's snapshots to the sync backend. |
 
 Accounts are the source of truth. Every `AccountStore` change runs `AppContainer.syncAccounts`,
 which swaps the runtimes in place and refreshes new ones. The status item and panel are never rebuilt.
@@ -48,6 +49,15 @@ A CLIProxyAPI hub (`Models/CLIProxyHub.swift`) is not a provider. Each supported
 ordinary account of its provider. Its `HTTPClient` is a `HubTunnel`
 (`Services/CLIProxyHubClient.swift`), which sends each request through the hub, so the provider's
 own code runs unchanged.
+
+## Sync
+
+`Sync/UsageSyncStore.swift` owns the optional web sync. The user signs in with their GAK account through
+GAK's device authorization flow; the bearer lives in its own Keychain service, and GAK revocation or a
+`401` signs sync out. After each refresh pass the container hands the store the latest snapshots, which
+it encodes in the stable wire format of `Sync/UsageSyncWireFormat.swift` — deliberately not the app's
+`Codable` shapes — debounces, and pushes to the sync backend in `backend/`. A snapshot's `usageHistory`
+is carried on the snapshot for sync but kept out of the persisted cache.
 
 ## Usage
 

@@ -9,6 +9,12 @@ Alerts, and Advanced. Changes apply at once. Hover the ⓘ beside a setting to s
 - **Default Tab.** Priority or All Usage, the tab the panel opens to.
 - **Global Shortcut.** Opens and closes the panel from any app. Click the field and press the keys.
 
+## Sync
+
+- **Sync to Web.** Signs in with a GAK account and pushes each refresh's usage to your OpenUsage
+  backend, so the web dashboard can read it anywhere. The sign-in lives in its own Keychain service;
+  signing out here never signs out an account.
+
 ## Appearance
 
 - **Theme.** System, Light, or Dark.
