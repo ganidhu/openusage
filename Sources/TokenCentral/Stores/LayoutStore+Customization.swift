@@ -1,6 +1,15 @@
 extension LayoutStore {
     func provider(id: String) -> Provider? { registry.provider(id: id) }
 
+    /// Any visible account ships history rows, keyed off the registry's descriptors rather than
+    /// refreshed data, so the Total Spend card can show its empty state on a fresh morning instead
+    /// of vanishing. Hidden accounts leave every display, so they don't qualify a card either.
+    var hasHistoryCapableAccount: Bool {
+        registry.providers.contains { provider in
+            !provider.isHidden && registry.descriptors(for: provider.id).contains { $0.historyRow != nil }
+        }
+    }
+
     var visibleDescriptors: [WidgetDescriptor] { displayGroups.flatMap(\.metrics) }
 
     func orderedProviderIDs() -> [String] {

@@ -134,6 +134,7 @@ final class PriorityDashboardTests: QuietWindowTestCase {
             popover.dashboardTab = tab
             let view = DashboardContentView(reorderLift: .constant(nil), scrollPosition: .constant(ScrollPosition(edge: .top)))
                 .environment(LayoutStore(registry: registry, defaults: defaults))
+                .environment(WidgetDataStore(registry: registry, providers: [], defaults: defaults))
                 .environment(popover)
                 .environment(UpdaterController())
             let (window, host) = show(view, in: .titled, size: CGSize(width: PanelMetrics.width, height: 300))

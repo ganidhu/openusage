@@ -304,6 +304,16 @@
         }
       }
     },
+    "30 Days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 天"
+          }
+        }
+      }
+    },
     "API Key": {
       "localizations": {
         "zh-Hans": {
@@ -616,6 +626,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beta 版更新"
+          }
+        }
+      }
+    },
+    "Blended cost per megatoken %@ across %lld providers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Blended cost per megatoken %1$@ across %2$lld providers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每百万 Token 混合费用 %@，跨 %lld 个提供商"
           }
         }
       }
@@ -990,6 +1016,16 @@
         }
       }
     },
+    "Cost/MTok": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "费用/MTok"
+          }
+        }
+      }
+    },
     "Could not start the sign-in callback: %@": {
       "localizations": {
         "zh-Hans": {
@@ -1126,6 +1162,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "严重"
+          }
+        }
+      }
+    },
+    "Cross-provider totals at the top of All Usage.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位于“全部用量”顶部的跨提供商总计。"
           }
         }
       }
@@ -2146,6 +2192,26 @@
         }
       }
     },
+    "No cost data for this period": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该时段没有费用数据"
+          }
+        }
+      }
+    },
+    "No cost-per-token data for this period": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该时段没有每 Token 费用数据"
+          }
+        }
+      }
+    },
     "No data": {
       "localizations": {
         "zh-Hans": {
@@ -2172,6 +2238,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无用量数据。"
+          }
+        }
+      }
+    },
+    "No token data for this period": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该时段没有 Token 数据"
           }
         }
       }
@@ -2242,6 +2318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅支持 GET 请求。"
+          }
+        }
+      }
+    },
+    "Only includes %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅包含 %@。"
           }
         }
       }
@@ -4101,6 +4187,26 @@
         }
       }
     },
+    "Total Spend Card": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总花费卡片"
+          }
+        }
+      }
+    },
+    "Total Spend Metric": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总花费指标"
+          }
+        }
+      }
+    },
     "Total Usage": {
       "localizations": {
         "zh-Hans": {
@@ -4111,12 +4217,54 @@
         }
       }
     },
+    "Total cost %@ across %lld providers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Total cost %1$@ across %2$lld providers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总费用 %@，跨 %lld 个提供商"
+          }
+        }
+      }
+    },
+    "Total tokens %@ across %lld providers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Total tokens %1$@ across %2$lld providers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总 Token %@，跨 %lld 个提供商"
+          }
+        }
+      }
+    },
     "Total usage limit missing from API response.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "API 响应中缺少总用量限额。"
+          }
+        }
+      }
+    },
+    "Totals across every provider that reports usage history.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汇总所有报告用量历史的提供商。"
           }
         }
       }
@@ -4621,6 +4769,16 @@
         }
       }
     },
+    "billion": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十亿"
+          }
+        }
+      }
+    },
     "cap": {
       "localizations": {
         "zh-Hans": {
@@ -4637,6 +4795,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "积分"
+          }
+        }
+      }
+    },
+    "dollars": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "美元"
           }
         }
       }
@@ -4761,6 +4929,16 @@
         }
       }
     },
+    "million": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "百万"
+          }
+        }
+      }
+    },
     "requests": {
       "localizations": {
         "zh-Hans": {
@@ -4807,6 +4985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "（本周）"
+          }
+        }
+      }
+    },
+    "thousand": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千"
           }
         }
       }

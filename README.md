@@ -3,7 +3,7 @@
 Track your AI coding subscriptions from the macOS menu bar.
 The dashboard opens above the current app’s windows.
 
-See what needs attention on **Priority**. Open **All Usage** for every account, limit, and balance.
+See what needs attention on **Priority**. Open **All Usage** for every account, limit, and balance, with a cross-provider Total Spend ring on top.
 Click **Customize** to choose [menu bar](docs/menu-bar.md) readings by account and drag them
 into order. **Open Settings** opens the Display pane of the settings window without losing your place.
 Hidden readings keep their settings, even when you [unify accounts](docs/dashboard.md#unify-multiple-accounts).

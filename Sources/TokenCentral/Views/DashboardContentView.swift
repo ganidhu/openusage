@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardContentView: View {
     @Environment(LayoutStore.self) private var layout
+    @Environment(WidgetDataStore.self) private var dataStore
     @Environment(PopoverState.self) private var popover
     @Binding var reorderLift: ReorderLift?
     @Binding var scrollPosition: ScrollPosition
@@ -68,6 +69,10 @@ struct DashboardContentView: View {
             case .priority:
                 PriorityDashboardView()
             case .allUsage:
+                if dataStore.showsTotalSpend, layout.hasHistoryCapableAccount {
+                    TotalSpendCard()
+                        .padding(.bottom, PanelMetrics.sectionSpacing)
+                }
                 WidgetGroupedListView(reorderLift: $reorderLift, editingMenuBar: popover.isCustomizingMenuBar)
             }
         }
