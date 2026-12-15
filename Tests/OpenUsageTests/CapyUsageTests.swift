@@ -120,6 +120,19 @@ final class CapyUsageTests: XCTestCase {
     }
 
     @MainActor
+    func testARateLimitedProbeHoldsInsteadOfFailing() async throws {
+        let http = RoutingHTTPClient { request in
+            if request.url.path.hasSuffix("/api/v1/usage/balance") { return .status(403) }
+            return .status(429)
+        }
+        let runtime = Self.makeRuntime(http: http)
+        _ = try await runtime.refresh().get()
+        _ = try await runtime.refresh().get()
+        let seriesReads = http.requests.count { $0.url.path.hasSuffix("/api/v1/usage/series") }
+        XCTAssertEqual(seriesReads, 1, "the probe re-arms the cooldown instead of knocking again")
+    }
+
+    @MainActor
     func testADeadKeyStillFailsTheRefresh() async throws {
         let http = RoutingHTTPClient { _ in .status(401) }
         let runtime = Self.makeRuntime(http: http)
