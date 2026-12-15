@@ -61,13 +61,14 @@ enum MenuBarStripRenderer {
         return dotted ?? image
     }
 
-    /// The update dot cut out of any template image's top-right corner, the same compositing as
-    /// `appIconWithUpdateDot`.
+    /// The update dot cut out of a template image's top-LEADING corner. Every bar's fill starts at
+    /// the leading edge regardless of its level, so a cutout there hides nothing — while the
+    /// trailing corner carries the fill endpoint that tells a nearly full bar from a full one.
     private static func withUpdateDot(_ base: NSImage) -> NSImage? {
         let dotted = NSImage(size: base.size, flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             base.draw(in: rect)
-            let dot = CGRect(x: rect.maxX - 5, y: rect.maxY - 5, width: 5, height: 5)
+            let dot = CGRect(x: rect.minX, y: rect.maxY - 5, width: 5, height: 5)
             context.setBlendMode(.clear)
             context.fillEllipse(in: dot.insetBy(dx: -1, dy: -1))
             context.setBlendMode(.normal)
