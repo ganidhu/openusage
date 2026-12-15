@@ -66,6 +66,34 @@ final class DashboardLiveLayoutTests: QuietWindowTestCase {
         XCTAssertTrue(opened.isVisible)
     }
 
+    func testClaudeWeeklyProductBreakdownOpensWhenHoveringTheRow() async throws {
+        let defaults = isolatedDefaults()
+        let accounts = AccountStore(defaults: defaults, vault: InMemoryCredentialVault())
+        let account = try accounts.add(kind: .claude, label: "Personal", credential: .apiKey("unused"))
+        var snapshot = ProviderSnapshot(
+            providerID: account.cardID, displayName: "Claude", lines: [.percent("Weekly", 30)]
+        )
+        snapshot.productBreakdowns = ["weekly": ProductShareBreakdown(
+            products: [
+                .init(key: "claude_code", name: "Claude Code", sharePercent: 80),
+                .init(key: "duet", name: "Claude Duet", sharePercent: 20)
+            ],
+            asOf: nil,
+            windowStartedAt: nil
+        )]
+        let container = AppContainer.forTesting(accounts: accounts, defaults: defaults)
+        container.dataStore.snapshots[account.cardID] = snapshot
+        let (window, host, frames) = hostList(container)
+        defer { HoverPopoverState.dismissAll() }
+        let rowID = "\(account.cardID).weekly"
+        try await waitUntil { frames.byID[rowID] != nil }
+        let row = try XCTUnwrap(frames.byID[rowID])
+        let detail = windowOpenedFromNowOn()
+
+        try await hover(CGPoint(x: row.minX + 20, y: row.midY), window, host) { detail() != nil }
+        XCTAssertTrue(try XCTUnwrap(detail()).isVisible)
+    }
+
     func testDefaultNamedSiblingAccountsCanBeReorderedByTheirCaptions() async throws {
         let defaults = isolatedDefaults()
         let accounts = AccountStore(defaults: defaults, vault: InMemoryCredentialVault())

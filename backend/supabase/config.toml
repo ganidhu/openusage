@@ -1,0 +1,4 @@
+project_id = "openusage-sync"
+
+[functions.openusage-sync]
+verify_jwt = false

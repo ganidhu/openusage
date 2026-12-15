@@ -111,7 +111,9 @@ final class AddAccountFlowTests: XCTestCase {
         let account = try XCTUnwrap(store.accounts.first)
         XCTAssertEqual(account.label, "OpenCode Account")
         XCTAssertEqual(try vault.load(account.id), .apiKey("valid"))
-        XCTAssertEqual(http.requests.map(\.url), [OpenCodeUsageClient.usageURL, OpenCodeUsageClient.usageURL])
+        XCTAssertEqual(http.requests.map(\.url.path), [
+            OpenCodeUsageClient.usageURL.path, OpenCodeUsageClient.usageURL.path, OpenCodeUsageClient.usageExportURL.path
+        ])
     }
 
     func testCopilotAsksForAMethodAndOrganizationBillingAddsTheOrganization() async throws {

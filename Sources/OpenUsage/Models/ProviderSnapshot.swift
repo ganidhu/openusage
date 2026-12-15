@@ -2,18 +2,27 @@ import Foundation
 
 struct ProviderSnapshot: Hashable, Sendable, Codable {
     let providerID: String
-    let displayName: String
+    var displayName: String
     var antigravityProfileID: UUID?
     var plan: String?
     var lines: [MetricLine]
     /// Range details read with these lines, keyed by descriptor key.
     var usageBreakdowns: [String: UsageBreakdown]?
+    /// Provider-reported product splits, keyed by descriptor key.
+    var productBreakdowns: [String: ProductShareBreakdown]?
     /// Row titles this reading renames, keyed by line label.
     var lineTitles: [String: String]?
     /// Claude's last reset-grants answer, so each reset keeps its kind and Use at launch.
     var resetGrants: ClaudeResetGrantStatus?
     var notice: String?
     var refreshedAt: Date
+    /// The reading's per-day history, kept for sync but out of the persisted cache: a restored snapshot
+    /// is replaced by a refresh before it syncs, and keeping 30 days of rows in the cache buys nothing.
+    var usageHistory: UsageHistory?
+
+    enum CodingKeys: String, CodingKey {
+        case providerID, displayName, antigravityProfileID, plan, lines, usageBreakdowns, lineTitles, resetGrants, notice, refreshedAt
+    }
 
     init(
         providerID: String,
