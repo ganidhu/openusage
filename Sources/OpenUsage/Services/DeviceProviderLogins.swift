@@ -229,6 +229,7 @@ struct APIKeyLogin: ProviderLogin {
         let key = try await pastedCode.firstPasted()
         let account = Account(kind: kind, label: kind.displayName, organization: organization)
         let runtime = await AccountProviderRuntime(account: account, vault: KeychainCredentialVault(), http: http)
+        await MainActor.run { runtime.isCheckingNewSignIn = true }
         do {
             try await runtime.readSnapshot(using: .apiKey(key))
         } catch ProviderError.keyRejected(let message) {

@@ -355,6 +355,9 @@ final class AccountProviderRuntime: ProviderRuntime {
             let tomorrow = Calendar.utc.date(byAdding: .day, value: 1, to: startOfDay) ?? now()
             let probe = try await client.fetchUsageSeries(apiKey: key, from: formatter.string(from: startOfDay), to: formatter.string(from: tomorrow))
             if probe.statusCode == 429 {
+                // A 429 vouches for nothing: rate limiting can answer before the key is checked.
+                // A sign-in check retried later beats a saved key nobody verified.
+                if isCheckingNewSignIn { throw ProviderError.rateLimited(retryAfter: probe.retryAfter(now: now())) }
                 usageLedger.hold(for: probe.retryAfter(now: now()) ?? RefreshSetting.secondaryReadInterval, from: now())
             } else if probe.statusCode == 401 || probe.statusCode == 403 {
                 throw ProviderError.signInExpired(.capy)

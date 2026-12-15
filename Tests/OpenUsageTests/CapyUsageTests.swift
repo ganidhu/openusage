@@ -133,6 +133,20 @@ final class CapyUsageTests: XCTestCase {
     }
 
     @MainActor
+    func testARateLimitedProbeFailsANewSignIn() async throws {
+        let http = RoutingHTTPClient { request in
+            if request.url.path.hasSuffix("/api/v1/usage/balance") { return .status(403) }
+            return .status(429)
+        }
+        let runtime = Self.makeRuntime(http: http)
+        runtime.isCheckingNewSignIn = true
+        switch await runtime.refresh() {
+        case .success: XCTFail("a 429 vouches for nothing; a sign-in check must not pass unverified")
+        case .failure: break
+        }
+    }
+
+    @MainActor
     func testADeadKeyStillFailsTheRefresh() async throws {
         let http = RoutingHTTPClient { _ in .status(401) }
         let runtime = Self.makeRuntime(http: http)
