@@ -171,6 +171,7 @@ final class AccountProviderRuntime: ProviderRuntime {
             case .codex: try await refreshCodex(credential)
             case .cursor: try await refreshCursor(credential)
             case .amp: try await refreshAmp(credential)
+            case .capy: try await refreshCapy(credential)
             case .antigravity: try await refreshAntigravity(credential)
             case .copilot: try await refreshCopilot(credential)
             case .devin: try await refreshDevin(credential)
@@ -332,6 +333,41 @@ final class AccountProviderRuntime: ProviderRuntime {
         }
         let usage = try ProviderError.requireSuccessJSON(response, kind: .cursor)
         return try await cursorUsage(usage, client: CursorUsageClient(http: http, accessToken: tokens.accessToken))
+    }
+
+    private func refreshCapy(_ credential: AccountCredential) async throws -> ProviderUsage {
+        guard case .apiKey(let key) = credential else { throw ProviderError.invalidResponse }
+        let client = CapyUsageClient(http: http)
+        // Only a 401 is a dead key: a project-scoped key is answered 403 here because it reads
+        // usage but not the balance, so its account simply goes without the balance line.
+        let balance = try await client.fetchBalance(apiKey: key)
+        if balance.statusCode == 401 { throw ProviderError.signInExpired(.capy) }
+        var lines: [MetricLine] = []
+        if balance.isSuccess {
+            lines = CapyUsageMapper.balanceLines(balance.body)
+        } else if !usageLedger.isHeld(at: now()) {
+            // With no balance to vouch for the key, only the series read can — and the ledger
+            // absorbs its failures, so probe today's window first or an unverifiable key would
+            // pass for a working one. The ledger's own read covers the rest. The probe skips and
+            // re-arms the ledger's rate-limit hold, since it knocks on the same endpoint.
+            let formatter = ISO8601DateFormatter()
+            let startOfDay = Calendar.utc.startOfDay(for: now())
+            let tomorrow = Calendar.utc.date(byAdding: .day, value: 1, to: startOfDay) ?? now()
+            let probe = try await client.fetchUsageSeries(apiKey: key, from: formatter.string(from: startOfDay), to: formatter.string(from: tomorrow))
+            if probe.statusCode == 429 {
+                // A 429 vouches for nothing: rate limiting can answer before the key is checked.
+                // A sign-in check retried later beats a saved key nobody verified.
+                if isCheckingNewSignIn { throw ProviderError.rateLimited(retryAfter: probe.retryAfter(now: now())) }
+                usageLedger.hold(for: probe.retryAfter(now: now()) ?? RefreshSetting.secondaryReadInterval, from: now())
+            } else if probe.statusCode == 401 || probe.statusCode == 403 {
+                throw ProviderError.signInExpired(.capy)
+            } else {
+                guard probe.isSuccess else { throw ProviderError.failed(probe) }
+            }
+        }
+        var usage = ProviderUsage(plan: nil, lines: lines)
+        usage.history = await refreshHistory(using: CapyHistorySource(client: client, apiKey: key, accountID: account.cardID))
+        return usage
     }
 
     private func refreshOllama(_ credential: AccountCredential) async throws -> ProviderUsage {

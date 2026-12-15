@@ -47,6 +47,14 @@ extension Provider {
                 history("yesterday", .window(.yesterday, .spend, then: .tokens)),
                 history("last30", .window(.lastDays(30), .spend, then: .tokens))
             ]
+        case .capy:
+            [
+                metric("creditBalance", "Credit Balance", valueWord: "left",
+                       export: .init("creditBalance", kind: .balance, unit: "usd", source: .value(kind: .dollars))),
+                history("today", .window(.today, .spend, then: .tokens)),
+                history("yesterday", .window(.yesterday, .spend, then: .tokens)),
+                history("last30", .window(.lastDays(30), .spend, then: .tokens))
+            ]
         case .amp:
             [
                 metric("agent", "Agent Usage", limit: 20, export: .init("agentUsage", unit: "usd")),

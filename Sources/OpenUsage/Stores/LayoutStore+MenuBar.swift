@@ -38,6 +38,7 @@ extension LayoutStore {
         case .devin: ["weekly", "extra"]
         case .opencodeGo: ["session", "weekly", "monthly"]
         case .openrouter: ["balance"]
+        case .capy: ["creditBalance"]
         case .cursor, .copilot, .grok, .ollama: []
         }
         let matches = candidates.filter { preferred.contains($0.descriptor.key) }
