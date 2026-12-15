@@ -9,6 +9,8 @@ extension Provider {
             [
                 percent("session", "Session", startsOnFirstUse: true),
                 percent("weekly", "Weekly"),
+                metric("duetCredit", "Duet Credit", limit: 100,
+                       export: .init("duetCredit", unit: "usd")),
                 percent("sonnet", "Sonnet"),
                 percent("fable", "Fable"),
                 metric("extra", "Extra Usage", metricLabel: "Extra usage spent", limit: 100, valueWord: "spent",

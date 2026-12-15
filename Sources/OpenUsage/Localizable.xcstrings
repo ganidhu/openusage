@@ -1220,6 +1220,16 @@
         }
       }
     },
+    "Duet Credit" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duet 额度"
+          }
+        }
+      }
+    },
     "Edit Account…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2982,6 +2992,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共享额外匿名使用统计数据，帮助团队持续改进产品。"
+          }
+        }
+      }
+    },
+    "Share of This Week's Usage" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周用量占比"
+          }
+        }
+      }
+    },
+    "Shares of this week's usage, as Anthropic reports them. They are not separate limits." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些占比来自 Anthropic 报告的本周用量，不是独立限额。"
           }
         }
       }

@@ -140,6 +140,10 @@ Hover over a Today, Yesterday, or similar figure to preview its details. Click i
 - A range adds up the days that supplied each figure. A quiet or unreadable day adds nothing.
 - The copy button copies a PNG of the details.
 
+When Anthropic reports it, hovering over a Claude account's **Weekly** row shows how the week's usage
+splits across Claude products, including Claude Duet. These shares together make up the weekly usage;
+they are not separate limits.
+
 ## Share
 
 Hover over a provider's card and click the copy button beside its logo, or choose **Share
