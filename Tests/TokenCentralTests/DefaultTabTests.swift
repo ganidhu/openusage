@@ -17,13 +17,6 @@ final class DefaultTabTests: XCTestCase {
         XCTAssertEqual(popover.dashboardTab, .allUsage)
     }
 
-    func testClosingThePanelReturnsSettingsToItsFirstTab() {
-        let popover = PopoverState()
-        popover.settingsTab = .alerts
-        popover.reset()
-        XCTAssertEqual(popover.settingsTab, .general)
-    }
-
     func testBackGoesFromAHubAccountToItsHubThenToTheAccountsList() {
         let popover = PopoverState()
         popover.openAccounts(nil)

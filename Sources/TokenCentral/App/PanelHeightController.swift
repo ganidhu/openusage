@@ -3,13 +3,12 @@ import AppKit
 /// What the panel keeps a height for. The dashboard's tabs differ, so each keeps its own, or the panel
 /// would reopen on Priority at All Usage's height.
 enum PanelPage: Hashable {
-    case priority, allUsage, accounts, settings
+    case priority, allUsage, accounts
 
     init(_ screen: PopoverScreen, tab: DashboardTab) {
         self = switch screen {
         case .dashboard: tab == .priority ? .priority : .allUsage
         case .accounts: .accounts
-        case .settings: .settings
         }
     }
 
@@ -18,7 +17,6 @@ enum PanelPage: Hashable {
         case .priority: "tokencentral.panel.height.dashboard"
         case .allUsage: "tokencentral.panel.height.dashboard.allUsage"
         case .accounts: "tokencentral.panel.height.accounts"
-        case .settings: "tokencentral.panel.height.settings"
         }
     }
 }

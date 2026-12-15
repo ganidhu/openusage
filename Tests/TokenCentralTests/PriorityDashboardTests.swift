@@ -103,10 +103,8 @@ final class PriorityDashboardTests: QuietWindowTestCase {
         try press("Customize Menu Bar")
         try await waitUntil { button("Open Settings") != nil && hosted.frames.byID[reading] == position }
         try press("Open Settings")
-        try await waitUntil { hosted.popover.screen == .settings && !scroller.isDescendant(of: hosted.host) }
-        XCTAssertEqual(hosted.popover.settingsTab, .display)
-        try await waitUntil { button("Back") != nil }
-        try press("Back")
+        try await waitUntil { SettingsDeepLink.pendingSection == .display }
+        SettingsDeepLink.pendingSection = nil
         try await waitUntil { button("Customize Menu Bar") != nil && hosted.frames.byID[reading] != nil }
         try await Task.sleep(for: .milliseconds(250))
         XCTAssertEqual(hosted.frames.byID[reading], position)

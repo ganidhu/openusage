@@ -1,7 +1,8 @@
 # Settings
 
-Open Settings from the panel's gear menu or press **⌘,**. It has four tabs: General, Display,
-Alerts, and Advanced. Changes apply at once. Hover the ⓘ beside a setting to see what it does.
+Open Settings from the panel's gear menu or press **⌘,**. Settings lives in its own window, outside
+the menu bar panel, with a sidebar of five panes: General, Display, Alerts, Advanced, and About.
+Changes apply at once. Rows that need it say what they do on a second line.
 
 ## General
 
@@ -37,7 +38,7 @@ Click a limit's amount or reset on the dashboard to flip either one.
 
 ## Menu Bar
 
-Open [Settings → Display](../assets/menu-bar-display.png) to change these options.
+Open the Display pane to change these options.
 From **All Usage → Customize**, click **Open Settings** to go there directly.
 
 - **Max Accounts Shown.** Choose 1 through 5 or All. The default is 3. Each account with

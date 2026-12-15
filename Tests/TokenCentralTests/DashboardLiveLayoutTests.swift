@@ -294,7 +294,6 @@ extension DashboardLiveLayoutTests {
     func testCustomizeOpensDisplayAlongsideAnUpdateAndKeepsMenuBarChoices() async throws {
         let (app, _, _, _) = try menuBarFixture()
         let popover = app.popover
-        popover.settingsTab = .alerts
         let updater = UpdaterController()
         let dashboard = DashboardView()
             .defaultAppStorage(isolatedDefaults())
@@ -317,12 +316,10 @@ extension DashboardLiveLayoutTests {
         XCTAssertNil(control("Install Update", in: host))
         XCTAssertEqual(updater.availableUpdateVersion, "0.8.1")
         try press("Open Settings", in: host, role: .button)
-        try await waitUntil { self.control("Show Priority Only", in: host) != nil }
-        XCTAssertEqual(popover.screen, .settings)
-        XCTAssertEqual(popover.settingsTab, .display)
+        try await waitUntil { SettingsDeepLink.pendingSection == .display }
+        SettingsDeepLink.pendingSection = nil
         XCTAssertFalse(popover.isCustomizingMenuBar)
         XCTAssertEqual(app.layout.state, choices)
-        XCTAssertTrue(popover.back())
         try await waitUntil { self.control("Customize Menu Bar", in: host, role: .button) != nil }
         XCTAssertEqual(popover.dashboardTab, .allUsage)
         XCTAssertNil(control("Open Settings", in: host))

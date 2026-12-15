@@ -4,13 +4,11 @@ import SwiftUI
 enum PopoverScreen: Hashable, Sendable {
     case dashboard
     case accounts
-    case settings
 
     var slideRank: Int {
         switch self {
         case .dashboard: 0
         case .accounts: 1
-        case .settings: 2
         }
     }
 }
@@ -20,28 +18,6 @@ enum AccountsPage: Hashable, Sendable {
     case list
     case account(String)
     case hub(UUID)
-}
-
-enum SettingsTab: Hashable, Sendable, CaseIterable {
-    case general, display, alerts, advanced
-
-    var title: String {
-        switch self {
-        case .general: String(localized: "General")
-        case .display: String(localized: "Display")
-        case .alerts: String(localized: "Alerts")
-        case .advanced: String(localized: "Advanced")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .general: "gearshape"
-        case .display: "macwindow"
-        case .alerts: "bell"
-        case .advanced: "terminal"
-        }
-    }
 }
 
 @MainActor
@@ -83,7 +59,6 @@ final class PopoverState {
     }
     var isCustomizingMenuBar = false
 
-    var settingsTab = SettingsTab.general
     /// Whether the popover is on-screen. `StatusItemController` flips it at its show/hide chokepoints,
     /// synchronously with `makeKeyAndOrderFront`/`orderOut`, and `DashboardView` re-seeds the panel
     /// height on reopen from it. Deliberately not derived from occlusion or window key state: a
@@ -138,7 +113,6 @@ final class PopoverState {
     func reset() {
         isCustomizingMenuBar = false
         if screen != .dashboard { screen = .dashboard }
-        settingsTab = .general
         shareNotice.clear()
     }
 }

@@ -8,8 +8,8 @@ final class NotificationSettingsTests: QuietWindowTestCase {
     func testOneClickOpensTheAppsNotificationSettings() async throws {
         useAccessibilityTree()
         var opened: [URL] = []
-        let settings = SettingsScreen(openURL: { opened.append($0) })
-        let (window, host) = show(settings.notificationSettingsButton, size: CGSize(width: 400, height: 40))
+        let button2 = NotificationSettingsButton(openURL: { opened.append($0) })
+        let (window, host) = show(button2, size: CGSize(width: 400, height: 40))
         defer { window.close() }
         try await waitUntil { self.buttons(in: host).count == 1 }
         let button = try XCTUnwrap(buttons(in: host).first)
