@@ -1656,17 +1656,6 @@
         }
       }
     },
-    "Hide usage and account names from screen recordings": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在屏幕录制中隐藏用量和账户名称"
-          }
-        }
-      }
-    },
     "Hide usage and account names from screen recordings.": {
       "localizations": {
         "zh-Hans": {
@@ -2207,17 +2196,6 @@
         }
       }
     },
-    "Notifications are off for TokenCentral in %@.": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TokenCentral 的通知已在“%@”中关闭。"
-          }
-        }
-      }
-    },
     "Notifications are off for TokenCentral in System Settings.": {
       "localizations": {
         "zh-Hans": {
@@ -2484,17 +2462,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "输出"
-          }
-        }
-      }
-    },
-    "Over 50% left a day before its reset": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "24 小时内重置，剩余额度超过 50%"
           }
         }
       }
@@ -3179,17 +3146,6 @@
         }
       }
     },
-    "Show only limits that need attention\nbased on your set thresholds.": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "根据你设置的阈值，\n仅显示需要关注的用量限额。"
-          }
-        }
-      }
-    },
     "Show only limits that need attention based on your set thresholds.": {
       "localizations": {
         "zh-Hans": {
@@ -3206,17 +3162,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "随处显示或隐藏弹出窗口。"
-          }
-        }
-      }
-    },
-    "Show usage limits as if all accounts were one": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "合并显示同一服务商下多个账户的用量限额"
           }
         }
       }
@@ -3411,17 +3356,6 @@
         }
       }
     },
-    "Signed In As": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登录身份"
-          }
-        }
-      }
-    },
     "Signed in as %@ — last synced %@.": {
       "localizations": {
         "en": {
@@ -3574,45 +3508,12 @@
         }
       }
     },
-    "Synced %@": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已同步 %@"
-          }
-        }
-      }
-    },
-    "Syncing…": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在同步…"
-          }
-        }
-      }
-    },
     "System": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统"
-          }
-        }
-      }
-    },
-    "System Settings": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系统设置"
           }
         }
       }
@@ -4550,34 +4451,12 @@
         }
       }
     },
-    "When a limit turns critically low": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩余额度降至严重阈值时"
-          }
-        }
-      }
-    },
     "When a limit turns critically low.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "当限制降至临界低位时。"
-          }
-        }
-      }
-    },
-    "When a limit turns into a priority": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩余额度降至警告阈值时"
           }
         }
       }
@@ -4592,34 +4471,12 @@
         }
       }
     },
-    "Where usage would be at an even pace": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标出匀速使用时当前应达到的位置"
-          }
-        }
-      }
-    },
     "Where usage would be at an even pace.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "均匀使用节奏下用量应在的位置。"
-          }
-        }
-      }
-    },
-    "Will run out before it resets": {
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将在重置前用完"
           }
         }
       }
