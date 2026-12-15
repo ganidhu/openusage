@@ -342,7 +342,20 @@ final class AccountProviderRuntime: ProviderRuntime {
         // usage but not the balance, so its account simply goes without the balance line.
         let balance = try await client.fetchBalance(apiKey: key)
         if balance.statusCode == 401 { throw ProviderError.signInExpired(.capy) }
-        let lines = balance.isSuccess ? CapyUsageMapper.balanceLines(balance.body) : []
+        var lines: [MetricLine] = []
+        if balance.isSuccess {
+            lines = CapyUsageMapper.balanceLines(balance.body)
+        } else {
+            // With no balance to vouch for the key, only the series read can — and the ledger
+            // absorbs its failures, so probe today's window first or an unverifiable key would
+            // pass for a working one. The ledger's own read covers the rest.
+            let formatter = ISO8601DateFormatter()
+            let startOfDay = Calendar.utc.startOfDay(for: now())
+            let tomorrow = Calendar.utc.date(byAdding: .day, value: 1, to: startOfDay) ?? now()
+            let probe = try await client.fetchUsageSeries(apiKey: key, from: formatter.string(from: startOfDay), to: formatter.string(from: tomorrow))
+            if probe.statusCode == 401 || probe.statusCode == 403 { throw ProviderError.signInExpired(.capy) }
+            guard probe.isSuccess else { throw ProviderError.failed(probe) }
+        }
         var usage = ProviderUsage(plan: nil, lines: lines)
         usage.history = await refreshHistory(using: CapyHistorySource(client: client, apiKey: key, accountID: account.cardID))
         return usage

@@ -105,6 +105,21 @@ final class CapyUsageTests: XCTestCase {
     }
 
     @MainActor
+    func testAKeyThatReadsNeitherBalanceNorSeriesFailsTheRefresh() async throws {
+        for seriesStatus in [401, 403, 500] {
+            let http = RoutingHTTPClient { request in
+                if request.url.path.hasSuffix("/api/v1/usage/balance") { return .status(403) }
+                return .status(seriesStatus)
+            }
+            let runtime = Self.makeRuntime(http: http)
+            switch await runtime.refresh() {
+            case .success: XCTFail("series \(seriesStatus): an unverifiable key must not pass for a working one")
+            case .failure: break
+            }
+        }
+    }
+
+    @MainActor
     func testADeadKeyStillFailsTheRefresh() async throws {
         let http = RoutingHTTPClient { _ in .status(401) }
         let runtime = Self.makeRuntime(http: http)
