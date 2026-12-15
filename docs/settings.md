@@ -5,13 +5,13 @@ Alerts, and Advanced. Changes apply at once. Hover the ⓘ beside a setting to s
 
 ## General
 
-- **Launch at Login.** Starts OpenUsage when you sign in to your Mac.
+- **Launch at Login.** Starts TokenCentral when you sign in to your Mac.
 - **Default Tab.** Priority or All Usage, the tab the panel opens to.
 - **Global Shortcut.** Opens and closes the panel from any app. Click the field and press the keys.
 
 ## Sync
 
-- **Sync to Web.** Signs in with a GAK account and pushes each refresh's usage to your OpenUsage
+- **Sync to Web.** Signs in with a GAK account and pushes each refresh's usage to your TokenCentral
   backend, so the web dashboard can read it anywhere. The sign-in lives in its own Keychain service;
   signing out here never signs out an account.
 
@@ -22,8 +22,8 @@ Alerts, and Advanced. Changes apply at once. Hover the ⓘ beside a setting to s
 
 ## Language
 
-OpenUsage follows your macOS language. English and Simplified Chinese are supported. To use another
-language for OpenUsage only, pick it in System Settings → General → Language & Region → Applications.
+TokenCentral follows your macOS language. English and Simplified Chinese are supported. To use another
+language for TokenCentral only, pick it in System Settings → General → Language & Region → Applications.
 Provider, model, plan, and organization names show as the provider reports them.
 
 ## Usage display
@@ -80,8 +80,8 @@ Each alert has two separate switches. **Priority** lists the limit in Priority.
   Priority lists it in its own section.
 
 Priority is on by default for all four, and Notify is off. Turning the first Notify on asks macOS
-for permission. If notifications are off for OpenUsage, click **System Settings** in the notice to
-open **Notifications → OpenUsage** and allow them. An alert notifies once per reset window. All but
+for permission. If notifications are off for TokenCentral, click **System Settings** in the notice to
+open **Notifications → TokenCentral** and allow them. An alert notifies once per reset window. All but
 Use It or Lose It notify again once the limit recovers. Click a notification to open All Usage.
 
 ## Privacy
@@ -89,14 +89,14 @@ Use It or Lose It notify again once the limit recovers. Click a notification to 
 - **Privacy Mode.** Shows the app icon instead of your usage, and blurs account names in the panel,
   while your screen is shared or recorded. Copied pictures blur account names while it's on. Off by
   default.
-- **Help Make OpenUsage Better.** Sends optional daily account counts by provider. The daily active
+- **Help Make TokenCentral Better.** Sends optional daily account counts by provider. The daily active
   ping and crash reports don't depend on it.
 
 See [Privacy](privacy.md).
 
 ## Command line
 
-- **Terminal Helper.** Installs or uninstalls the `openusage` command. See
+- **Terminal Helper.** Installs or uninstalls the `tokencentral` command. See
   [Command line](cli.md#install-on-path).
 
 ## Debug
@@ -117,12 +117,12 @@ The dev build disables these. See [Updates](updates.md).
 
 0.7.x found your accounts on its own. Add them again on the Accounts screen.
 
-- **Saved keys.** On the first launch after the update, OpenUsage adds an OpenRouter or Z.ai key
-  that 0.7.x saved in `~/.config/openusage/openrouter.json` or `~/.config/openusage/zai.json`. It
+- **Saved keys.** On the first launch after the update, TokenCentral adds an OpenRouter or Z.ai key
+  that 0.7.x saved in `~/.config/tokencentral/openrouter.json` or `~/.config/tokencentral/zai.json`. It
   does this only if the provider has no account yet, 0.7.x had it on, and a usage read accepts the
   key. It never reads a key for a provider you turned off. A rejected key isn't tried again. Other
   failures retry on the next launch. An account you remove later doesn't come back.
 - **Layout.** When you add the only account of a provider that was on in 0.7.x, it takes 0.7.x's
   hidden metrics, metric order, and provider order. New metrics start shown and go last. Stars don't
   carry over. Click **Customize** in **All Usage** to select readings.
-- **Going back.** OpenUsage never changes or deletes what 0.7.x saved.
+- **Going back.** TokenCentral never changes or deletes what 0.7.x saved.

@@ -1,4 +1,4 @@
-project_id = "openusage-sync"
+project_id = "tokencentral-sync"
 
-[functions.openusage-sync]
+[functions.tokencentral-sync]
 verify_jwt = false

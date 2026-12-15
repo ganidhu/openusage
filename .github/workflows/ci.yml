@@ -91,7 +91,7 @@ jobs:
           restore-keys: spm-packages-
 
       - name: Test development sample data
-        run: swift test -Xswiftc -DOPENUSAGE_DEVELOPMENT --filter 'DevelopmentDemoTests|DevelopmentDataModeTests'
+        run: swift test -Xswiftc -DTOKENCENTRAL_DEVELOPMENT --filter 'DevelopmentDemoTests|DevelopmentDataModeTests'
 
   production:
     name: Verify Production Excludes Development Sample Data
@@ -112,15 +112,15 @@ jobs:
           key: spm-packages-${{ hashFiles('Package.resolved') }}
           restore-keys: spm-packages-
 
-      # This job never passes OPENUSAGE_DEVELOPMENT, so its fresh `.build` is the clean production build
-      # verify_no_demo.sh needs. One invocation builds both products, OpenUsage and openusage-cli.
+      # This job never passes TOKENCENTRAL_DEVELOPMENT, so its fresh `.build` is the clean production build
+      # verify_no_demo.sh needs. One invocation builds both products, TokenCentral and tokencentral-cli.
       - name: Build release
         run: swift build -c release
 
       # `.build/release` is SwiftPM's release bin directory; reading it directly skips another ~10s
       # `swift build --show-bin-path` startup. verify_no_demo.sh fails if either executable is missing.
       - name: Verify production excludes development sample data
-        run: ./script/verify_no_demo.sh .build/release/OpenUsage .build/release/openusage-cli
+        run: ./script/verify_no_demo.sh .build/release/TokenCentral .build/release/tokencentral-cli
 
   # Branch protection requires the "Build and Test" check, so this job keeps that name and passes only
   # when every check above passed.

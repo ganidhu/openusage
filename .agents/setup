@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Prepares an Amp orb for OpenUsage. The app is macOS-only (AppKit, SwiftUI, Sparkle), so the Linux
+# Prepares an Amp orb for TokenCentral. The app is macOS-only (AppKit, SwiftUI, Sparkle), so the Linux
 # orb installs no toolchain: agents build, test, and run it on an Amp Mac satellite, which starts
 # fresh with Xcode and resolves the SwiftPM packages in seconds. This script only writes the orb
 # guidance agents need to work that way. It is idempotent: each run replaces its own block.
 set -euo pipefail
 
 guidance="$HOME/.config/amp/AGENTS.md"
-begin="<!-- openusage orb guidance: begin -->"
-end="<!-- openusage orb guidance: end -->"
+begin="<!-- tokencentral orb guidance: begin -->"
+end="<!-- tokencentral orb guidance: end -->"
 
-echo "==> writing OpenUsage orb guidance to $guidance"
+echo "==> writing TokenCentral orb guidance to $guidance"
 mkdir -p "$(dirname "$guidance")"
 touch "$guidance"
 # Drop the block an earlier run wrote, keeping everything else in the file.
@@ -17,9 +17,9 @@ sed -i "/^$begin\$/,/^$end\$/d" "$guidance"
 cat >>"$guidance" <<EOF
 $begin
 
-# OpenUsage in an Orb
+# TokenCentral in an Orb
 
-- This orb runs Linux with no Swift toolchain. OpenUsage imports AppKit and SwiftUI, so build,
+- This orb runs Linux with no Swift toolchain. TokenCentral imports AppKit and SwiftUI, so build,
   test, and run it on a Mac satellite: start one with mac_sidecar and run the commands from
   AGENTS.md (\`swift build\`, \`swift test\`, \`script/test_quiet.sh\`, \`./script/build_and_run.sh verify\`)
   with mac_shell. Edit files on the orb; each mac_shell call mirrors them to the Mac.

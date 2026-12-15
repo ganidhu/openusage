@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "OpenUsage",
+    name: "TokenCentral",
     platforms: [
         .macOS(.v15)
     ],
     products: [
-        .executable(name: "OpenUsage", targets: ["OpenUsageApp"]),
-        .executable(name: "openusage-cli", targets: ["OpenUsageCLI"])
+        .executable(name: "TokenCentral", targets: ["TokenCentralApp"]),
+        .executable(name: "tokencentral-cli", targets: ["TokenCentralCLI"])
     ],
     dependencies: [
         // The de-facto standard recorder + global hotkey for Mac apps (System Settings-style field).
@@ -21,13 +21,13 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "OpenUsage",
+            name: "TokenCentral",
             dependencies: [
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
                 .product(name: "Sparkle", package: "Sparkle"),
                 .product(name: "PostHog", package: "posthog-ios")
             ],
-            path: "Sources/OpenUsage",
+            path: "Sources/TokenCentral",
             // script/build_and_run.sh and script/release.sh compile the catalog into the app bundle.
             exclude: ["Localizable.xcstrings"],
             resources: [
@@ -35,24 +35,24 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "OpenUsageApp",
-            dependencies: ["OpenUsage"],
-            path: "Sources/OpenUsageApp"
+            name: "TokenCentralApp",
+            dependencies: ["TokenCentral"],
+            path: "Sources/TokenCentralApp"
         ),
         .executableTarget(
-            name: "OpenUsageCLI",
-            dependencies: ["OpenUsage"],
-            path: "Sources/OpenUsageCLI"
+            name: "TokenCentralCLI",
+            dependencies: ["TokenCentral"],
+            path: "Sources/TokenCentralCLI"
         ),
         .testTarget(
-            name: "OpenUsageTests",
-            dependencies: ["OpenUsage"],
-            path: "Tests/OpenUsageTests"
+            name: "TokenCentralTests",
+            dependencies: ["TokenCentral"],
+            path: "Tests/TokenCentralTests"
         ),
         .testTarget(
-            name: "OpenUsageCLITests",
-            dependencies: ["OpenUsageCLI"],
-            path: "Tests/OpenUsageCLITests"
+            name: "TokenCentralCLITests",
+            dependencies: ["TokenCentralCLI"],
+            path: "Tests/TokenCentralCLITests"
         )
     ]
 )

@@ -1,0 +1,35 @@
+import Foundation
+
+enum TokenCentralISO8601 {
+    static func string(from date: Date) -> String {
+        fractionalFormatter.string(from: date)
+    }
+
+    static func date(from value: String) -> Date? {
+        var s = value.trimmed
+        if s.hasSuffix(" UTC") { s = s.dropLast(4) + "Z" }
+        if let match = s.prefixMatch(of: /(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})?/) {
+            let (_, day, time, digits, zone) = match.output
+            if match.range.upperBound == s.endIndex {
+                let fraction = digits.map { "." + $0.prefix(3) + String(repeating: "0", count: max(0, 3 - $0.count)) } ?? ""
+                s = "\(day)T\(time)\(fraction)\(zone ?? "Z")"
+            } else {
+                s = "\(day)T\(s[time.startIndex...])"
+            }
+        }
+        return fractionalFormatter.date(from: s) ?? plainFormatter.date(from: s)
+    }
+
+    // ISO8601DateFormatter is expensive to construct, so the two fixed configurations are built once.
+    // `ISO8601DateFormatter` is thread-safe for parsing/formatting, and parsing here runs on the
+    // main-actor refresh path; `nonisolated(unsafe)` shares the immutable instances without per-call
+    // allocation.
+    private nonisolated(unsafe) static let fractionalFormatter = formatter([.withInternetDateTime, .withFractionalSeconds])
+    private nonisolated(unsafe) static let plainFormatter = formatter([.withInternetDateTime])
+
+    private static func formatter(_ options: ISO8601DateFormatter.Options) -> ISO8601DateFormatter {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = options
+        return formatter
+    }
+}

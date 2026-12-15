@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds a distributable, Developer ID-signed, notarized OpenUsage.app and wraps it in a DMG. The app
+# Builds a distributable, Developer ID-signed, notarized TokenCentral.app and wraps it in a DMG. The app
 # is a universal binary (arm64 + x86_64) so it runs on both Apple Silicon and Intel Macs; the DMG is the
 # only output. The appcast is produced separately by Sparkle's generate_appcast (in release.yml), which
 # signs the DMG with the EdDSA key and writes/updates appcast.xml. Runs in CI (release.yml) and locally
@@ -11,9 +11,9 @@ set -euo pipefail
 #   CODESIGN_IDENTITY     Developer ID Application identity (name or hash)
 #   SPARKLE_PUBLIC_KEY    base64 EdDSA public key -> baked into Info.plist (SUPublicEDKey). generate_appcast
 #                         only signs the DMG if this matches the private key it signs with.
-#   OPENUSAGE_VERSION     human version, e.g. 0.7.0 (CFBundleShortVersionString)
+#   TOKENCENTRAL_VERSION     human version, e.g. 0.7.0 (CFBundleShortVersionString)
 # Optional env:
-#   OPENUSAGE_BUILD       CFBundleVersion (monotonic). Default: script/build_number.sh for v$OPENUSAGE_VERSION
+#   TOKENCENTRAL_BUILD       CFBundleVersion (monotonic). Default: script/build_number.sh for v$TOKENCENTRAL_VERSION
 #                         (the commit count, suffixed when an earlier release tag shipped this commit).
 #   FEED_URL              appcast URL baked into the app. Default: GitHub Pages project URL.
 #   NOTARY_APPLE_ID / NOTARY_APP_PASSWORD / NOTARY_TEAM_ID   Apple ID, app-specific password, and team
@@ -26,19 +26,19 @@ cd "$ROOT_DIR"
 
 : "${CODESIGN_IDENTITY:?set CODESIGN_IDENTITY to your Developer ID Application identity}"
 : "${SPARKLE_PUBLIC_KEY:?set SPARKLE_PUBLIC_KEY to your base64 EdDSA public key}"
-: "${OPENUSAGE_VERSION:?set OPENUSAGE_VERSION, e.g. 0.7.0}"
+: "${TOKENCENTRAL_VERSION:?set TOKENCENTRAL_VERSION, e.g. 0.7.0}"
 
-APP_NAME="OpenUsage"
-BUNDLE_ID="com.robinebers.openusage"
+APP_NAME="TokenCentral"
+BUNDLE_ID="com.ganidhu.tokencentral"
 MIN_SYSTEM_VERSION="15.0"
-VERSION="$OPENUSAGE_VERSION"
+VERSION="$TOKENCENTRAL_VERSION"
 # CFBundleShortVersionString carries the full version, including any pre-release suffix (e.g.
 # "0.7.0-beta.1"). This is the human-readable string Sparkle shows in its update prompt and the app
 # shows in its footer/About, so they always match. Sparkle compares builds by CFBundleVersion (the
 # monotonic build number below), not this string, and Developer ID notarization does not require it to
 # be numeric. (Sparkle's own docs use a beta short version, e.g. "2.0b1".)
-BUILD="${OPENUSAGE_BUILD:-$("$ROOT_DIR/script/build_number.sh" "v$VERSION")}"
-FEED_URL="${FEED_URL:-https://robinebers.github.io/openusage/appcast.xml}"
+BUILD="${TOKENCENTRAL_BUILD:-$("$ROOT_DIR/script/build_number.sh" "v$VERSION")}"
+FEED_URL="${FEED_URL:-https://ganidhu.github.io/tokencentral/appcast.xml}"
 DMG_NAME="$APP_NAME-$VERSION.dmg"
 
 DIST_DIR="$ROOT_DIR/dist"
@@ -48,7 +48,7 @@ APP_MACOS="$APP_CONTENTS/MacOS"
 APP_HELPERS="$APP_CONTENTS/Helpers"
 APP_RESOURCES="$APP_CONTENTS/Resources"
 APP_BINARY="$APP_MACOS/$APP_NAME"
-CLI_BINARY="$APP_HELPERS/openusage"
+CLI_BINARY="$APP_HELPERS/tokencentral"
 DMG_PATH="$DIST_DIR/$DMG_NAME"
 # dSYMs for crash symbolication (uploaded to PostHog by release.yml). A folder, since posthog-cli's
 # `dsym upload --directory` and Sparkle both want a directory of bundles, not a single path.
@@ -81,11 +81,11 @@ echo "==> building $APP_NAME $VERSION ($BUILD) — universal (arm64 + x86_64)"
 # `-Xswiftc -g` emits DWARF so `dsymutil` can build a real (line-level) dSYM for crash symbolication.
 # This does NOT grow the shipped binary: Mach-O keeps DWARF in the .o files (referenced by the binary's
 # debug map) and dsymutil extracts it into the .dSYM — the executable only carries the symbol table.
-swift build -c release --arch arm64 --arch x86_64 -Xswiftc -g --product OpenUsage
-swift build -c release --arch arm64 --arch x86_64 -Xswiftc -g --product openusage-cli
+swift build -c release --arch arm64 --arch x86_64 -Xswiftc -g --product TokenCentral
+swift build -c release --arch arm64 --arch x86_64 -Xswiftc -g --product tokencentral-cli
 BUILD_DIR="$(swift build -c release --arch arm64 --arch x86_64 -Xswiftc -g --show-bin-path)"
 BUILD_BINARY="$BUILD_DIR/$APP_NAME"
-BUILD_CLI_BINARY="$BUILD_DIR/openusage-cli"
+BUILD_CLI_BINARY="$BUILD_DIR/tokencentral-cli"
 [ -x "$BUILD_BINARY" ] || { echo "missing built binary: $BUILD_BINARY" >&2; exit 1; }
 [ -x "$BUILD_CLI_BINARY" ] || { echo "missing built CLI: $BUILD_CLI_BINARY" >&2; exit 1; }
 
@@ -145,7 +145,7 @@ done
 shopt -u nullglob
 
 # SwiftPM copies a string catalog raw, so compile it into the app's own Resources, where Bundle.main finds it.
-xcrun xcstringstool compile "$ROOT_DIR/Sources/OpenUsage/Localizable.xcstrings" --output-directory "$APP_RESOURCES"
+xcrun xcstringstool compile "$ROOT_DIR/Sources/TokenCentral/Localizable.xcstrings" --output-directory "$APP_RESOURCES"
 
 # Install the app icon. Prefer the prebuilt compiled catalog: actool on GitHub's runners (Xcode 26.4.1
 # and 26.5) crashes on the Icon Composer `.icon` refractivity feature (Apple regression FB20183399), so

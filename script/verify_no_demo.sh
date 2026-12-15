@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Asserts that production app/CLI executables do not contain the development demo.
-# Build in a fresh scratch directory without OPENUSAGE_DEVELOPMENT, then pass both executables here.
+# Build in a fresh scratch directory without TOKENCENTRAL_DEVELOPMENT, then pass both executables here.
 set -euo pipefail
 
 if [ "$#" -eq 0 ]; then
@@ -8,7 +8,7 @@ if [ "$#" -eq 0 ]; then
   exit 1
 fi
 
-inspection_dir="$(mktemp -d -t openusage-no-demo)"
+inspection_dir="$(mktemp -d -t tokencentral-no-demo)"
 trap 'rm -rf "$inspection_dir"' EXIT
 
 assert_no_matches() {
@@ -31,13 +31,13 @@ for binary in "$@"; do
   /usr/bin/nm "$binary" > "$inspection_dir/symbols"
   /usr/bin/strings -a "$binary" > "$inspection_dir/strings"
   assert_no_matches "$binary" symbols -Eq \
-    '\$s9OpenUsage[0-9]+(Demo|DevelopmentData)' \
+    '\$s9TokenCentral[0-9]+(Demo|DevelopmentData)' \
     "$inspection_dir/symbols"
   assert_no_matches "$binary" 'data or controls' -Fqx \
-    -e 'com.robinebers.openusage.dev.demo' \
+    -e 'com.ganidhu.tokencentral.dev.demo' \
     -e 'Sample Data' \
     -e 'Demo Data' \
-    -e 'OpenUsage Demo' \
+    -e 'TokenCentral Demo' \
     "$inspection_dir/strings"
   echo "==> no development demo in $(basename "$binary")"
 done

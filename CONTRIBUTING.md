@@ -1,6 +1,6 @@
-# Contributing to OpenUsage
+# Contributing to TokenCentral
 
-**OpenUsage is issue-first. An external pull request is closed automatically, without review, unless it links an open issue that a maintainer has labeled `approved` and assigned to the PR's author.**
+**TokenCentral is issue-first. An external pull request is closed automatically, without review, unless it links an open issue that a maintainer has labeled `approved` and assigned to the PR's author.**
 
 By design, most external pull requests are closed. It's not personal — it keeps a small, focused project sane. Read this entire document before opening a PR.
 
@@ -20,7 +20,7 @@ A PR that adds more than 1,000 lines receives an automatic warning encouraging a
 
 ## Philosophy
 
-OpenUsage is highly opinionated. It focuses on clean design, fast performance, and a great user experience. The feature set is intentionally limited to core functionality: tracking AI coding subscription usage, nothing more. Contributions that try to expand that scope, add unnecessary complexity, or compromise the UX will be closed.
+TokenCentral is highly opinionated. It focuses on clean design, fast performance, and a great user experience. The feature set is intentionally limited to core functionality: tracking AI coding subscription usage, nothing more. Contributions that try to expand that scope, add unnecessary complexity, or compromise the UX will be closed.
 
 ## Ground Rules
 
@@ -29,7 +29,7 @@ OpenUsage is highly opinionated. It focuses on clean design, fast performance, a
 - Test your changes. If it touches UI, include before/after screenshots; maintainers check them during review.
 - Keep it simple. Don't over-engineer.
 - One PR per concern. Don't bundle unrelated changes.
-- Match the existing design language. OpenUsage has a specific look and feel — [AGENTS.md](AGENTS.md) documents the display conventions.
+- Match the existing design language. TokenCentral has a specific look and feel — [AGENTS.md](AGENTS.md) documents the display conventions.
 
 ## License Agreement
 

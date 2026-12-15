@@ -7,8 +7,8 @@
 ./script/build_and_run.sh logs     # launch and stream its log lines
 ```
 
-- The dev bundle id is `com.robinebers.openusage.dev`. It keeps its own settings and Keychain items
-  and runs beside an installed OpenUsage.
+- The dev bundle id is `com.ganidhu.tokencentral.dev`. It keeps its own settings and Keychain items
+  and runs beside an installed TokenCentral.
 - It has no update feed, so the Updates controls are disabled. It leaves alone the OpenRouter and Z.ai
   keys 0.7.x saved.
 - Only one dev build runs at a time. If one from another folder is running, `run` and `verify` fail
@@ -16,7 +16,7 @@
 
 ## Sample Data (Development Only)
 
-The local build script stages `dist/OpenUsage.app` and `dist/OpenUsage Demo.app`. In the normal dev
+The local build script stages `dist/TokenCentral.app` and `dist/TokenCentral Demo.app`. In the normal dev
 app, turn on **Settings → Advanced → Development → Sample Data**. The switch restarts in the isolated
 demo app. Turn it off to restart the normal dev app with its existing accounts and settings.
 
@@ -30,24 +30,24 @@ demo app. Turn it off to restart the normal dev app with its existing accounts a
   Weekly Reset, two are Fable Resets, and three are a Weekly Reset and two Fable Resets.
 - **Reshuffle**, under Development in the demo app, swaps in a new seed's accounts without a restart.
 - To reproduce a seed, launch the demo with it:
-  `open "dist/OpenUsage Demo.app" --args -DemoSeed 4242`.
-- The demo uses `com.robinebers.openusage.dev.demo` and memory-only credential vaults. Its accounts,
+  `open "dist/TokenCentral Demo.app" --args -DemoSeed 4242`.
+- The demo uses `com.ganidhu.tokencentral.dev.demo` and memory-only credential vaults. Its accounts,
   layout, and settings reset at each launch. It never reads or changes the normal dev app's or the
   installed app's accounts, settings, or Keychain items.
 - Usage reads and hub calls are blocked, and telemetry is off. Add Account still runs the provider's
   real sign-in; the new account then shows sample usage.
-- The script passes `OPENUSAGE_DEVELOPMENT` only for local development identities. Releases and the
+- The script passes `TOKENCENTRAL_DEVELOPMENT` only for local development identities. Releases and the
   downloaded Test Build DMGs do not include Sample Data, and CI checks that release binaries don't.
 
 ## Read the logs
 
-OpenUsage logs through unified logging under the subsystem `OpenUsage`, with categories such as
+TokenCentral logs through unified logging under the subsystem `TokenCentral`, with categories such as
 `refresh`, `http`, `auth`, `updates`, and `config`.
 
 ```sh
-log stream --info --predicate 'subsystem == "OpenUsage"'
-log stream --info --predicate 'subsystem == "OpenUsage" AND category == "refresh"'
-log show --last 2h --predicate 'subsystem == "OpenUsage" AND category == "refresh"'
+log stream --info --predicate 'subsystem == "TokenCentral"'
+log stream --info --predicate 'subsystem == "TokenCentral" AND category == "refresh"'
+log show --last 2h --predicate 'subsystem == "TokenCentral" AND category == "refresh"'
 ```
 
 - macOS keeps info lines in memory only, so `log show` finds them for a few minutes at most. Each

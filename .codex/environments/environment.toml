@@ -1,5 +1,5 @@
 version = 1
-name = "OpenUsage"
+name = "TokenCentral"
 
 [setup]
 script = '''
@@ -11,7 +11,7 @@ swift package resolve
 '''
 
 [[actions]]
-name = "OpenUsage Preview"
+name = "TokenCentral Preview"
 icon = "run"
 command = "./script/build_and_run.sh verify"
 

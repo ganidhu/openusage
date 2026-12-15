@@ -1,7 +1,7 @@
 # AGENTS.md
 
-OpenUsage is a SwiftPM-based macOS menu-bar app that shows the usage limits of the AI coding accounts a
-user adds within the app. `ProviderKind` (`Sources/OpenUsage/Models/Account.swift`) lists the providers.
+TokenCentral is a SwiftPM-based macOS menu-bar app that shows the usage limits of the AI coding accounts a
+user adds within the app. `ProviderKind` (`Sources/TokenCentral/Models/Account.swift`) lists the providers.
 
 This file documents the engineering conventions for the project. Read it before contributing.
 
@@ -13,7 +13,7 @@ project rules to CLAUDE.md.
 
 ## Releases
 
-This is the native Swift edition of OpenUsage, developed on `main`. The legacy Tauri edition is frozen
+This is the native Swift edition of TokenCentral, developed on `main`. The legacy Tauri edition is frozen
 on the `tauri-legacy` branch. `main` ships via `.github/workflows/release.yml` (Sparkle appcast on
 `gh-pages`). Cut releases with the release-swift skill.
 
@@ -38,7 +38,7 @@ on the `tauri-legacy` branch. `main` ships via `.github/workflows/release.yml` (
   key-capable `NSPanel`.
 - `AccountStore` persists account metadata. `CredentialVault` stores credentials in the app's own
   Keychain service. For Antigravity, the official `agy` CLI manages sign-in in a separate private
-  profile per account. Keep only the profile identifier and account metadata in OpenUsage.
+  profile per account. Keep only the profile identifier and account metadata in TokenCentral.
 - Users initiate all provider sign-ins from the popover's Accounts screen. Never discover credentials
   or accounts from other tools, and never read their files, Keychain items, SQLite databases, or
   environment variables.
@@ -57,8 +57,8 @@ on the `tauri-legacy` branch. `main` ships via `.github/workflows/release.yml` (
 
 ## Providers
 
-Provider sign-in and usage code lives under `Sources/OpenUsage/Providers/<Name>/` and
-`Sources/OpenUsage/Services/`. Use `ProviderLogin` for sign-in and `AccountProviderRuntime` for
+Provider sign-in and usage code lives under `Sources/TokenCentral/Providers/<Name>/` and
+`Sources/TokenCentral/Services/`. Use `ProviderLogin` for sign-in and `AccountProviderRuntime` for
 account-scoped refresh. Provider API failures should surface as friendly account-specific errors
 without logging credentials or response bodies. See `docs/adding-a-provider.md`.
 
@@ -77,29 +77,29 @@ script/test_quiet.sh [--filter <Suite>]
 `script/test_quiet.sh` is the only way to run the tests on a Mac someone is using: the suite hosts real
 windows, and the script runs it niced, keeps it from taking the keyboard or the screen, and fails the
 run if a test process ever came to the front. The rename-focus tests need a key window, and the Options
-menu and metric menu tests show real menus, so they skip unless `OPENUSAGE_FOCUS_TESTS=1`; run them with
-`OPENUSAGE_FOCUS_TESTS=1 swift test --filter 'InlineRenameFocusTests|UpdateControlsTests|MetricPinMenuTests'`
+menu and metric menu tests show real menus, so they skip unless `TOKENCENTRAL_FOCUS_TESTS=1`; run them with
+`TOKENCENTRAL_FOCUS_TESTS=1 swift test --filter 'InlineRenameFocusTests|UpdateControlsTests|MetricPinMenuTests'`
 on a Mac nobody is typing on after every change to a header, to renaming, to the Options menu, or to a
 metric's right-click menu, or they rot unseen.
 
 Use a separate `NSPasteboard.withUniqueName()` for copy tests. Saving and restoring the system
 clipboard can erase what someone copied during the test.
 
-Code under `Sources/OpenUsage/Development/` or `#if OPENUSAGE_DEVELOPMENT` is left out of a plain build.
+Code under `Sources/TokenCentral/Development/` or `#if TOKENCENTRAL_DEVELOPMENT` is left out of a plain build.
 After a change it uses, also run:
 
 ```sh
-script/test_quiet.sh -Xswiftc -DOPENUSAGE_DEVELOPMENT --filter 'DevelopmentDemoTests|DevelopmentDataModeTests'
+script/test_quiet.sh -Xswiftc -DTOKENCENTRAL_DEVELOPMENT --filter 'DevelopmentDemoTests|DevelopmentDataModeTests'
 ```
 
 There is no hot reload. The app is a long-lived menu-bar process, so **every code change requires a
 full rebuild and restart of the running app** to take effect. The development bundle identifier is
-`com.robinebers.openusage.dev`; it never touches the installed app's settings or Keychain items.
+`com.ganidhu.tokencentral.dev`; it never touches the installed app's settings or Keychain items.
 
 ### Localization
 
 After adding or changing user-facing text, run `script/sync_strings.sh`. Then give each new key its
-Simplified Chinese in `Sources/OpenUsage/Localizable.xcstrings`, or mark it "Don't Translate" (brand
+Simplified Chinese in `Sources/TokenCentral/Localizable.xcstrings`, or mark it "Don't Translate" (brand
 and model names). CI fails on a key with neither, and on a stale one.
 
 ## Pull Requests
@@ -131,6 +131,6 @@ response bodies.
 ## UI
 
 - Use title case for any hardcoded copy used as a title.
-- Match the existing macOS design language; OpenUsage has a specific look and feel.
+- Match the existing macOS design language; TokenCentral has a specific look and feel.
 - Only add tooltips (`hoverTooltip`) when explicitly asked to. Don't add them proactively to new
   controls.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Syncs Sources/OpenUsage/Localizable.xcstrings with the strings the app's code asks to localize.
+# Syncs Sources/TokenCentral/Localizable.xcstrings with the strings the app's code asks to localize.
 # The compiler lists them while building; xcstringstool adds new keys and marks gone ones stale.
 #
 # Usage: script/sync_strings.sh [--check] [--stringsdata DIR]
@@ -14,7 +14,7 @@ set -euo pipefail
 # A key marked "Don't Translate" (shouldTranslate false) needs no Chinese.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-CATALOG="$ROOT_DIR/Sources/OpenUsage/Localizable.xcstrings"
+CATALOG="$ROOT_DIR/Sources/TokenCentral/Localizable.xcstrings"
 SCRATCH="$ROOT_DIR/.build/strings"
 STRINGSDATA=""
 CHECK=0
@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
 done
 
 # The compiler names each file's strings after the file, so of two app files with one name, one's strings are lost.
-duplicates="$(find "$ROOT_DIR/Sources/OpenUsage" "$ROOT_DIR/Sources/OpenUsageApp" -name '*.swift' -exec basename {} \; | sort | uniq -d)"
+duplicates="$(find "$ROOT_DIR/Sources/TokenCentral" "$ROOT_DIR/Sources/TokenCentralApp" -name '*.swift' -exec basename {} \; | sort | uniq -d)"
 if [ -n "$duplicates" ]; then
   echo "Swift files that share a name, so the string check would miss one; rename one of each:" >&2
   echo "$duplicates" >&2
@@ -40,7 +40,7 @@ mkdir -p "$SCRATCH"
 if [ -z "$STRINGSDATA" ]; then
   STRINGSDATA="$SCRATCH/stringsdata"
   mkdir -p "$STRINGSDATA"
-  swift build --product OpenUsage --scratch-path "$SCRATCH" \
+  swift build --product TokenCentral --scratch-path "$SCRATCH" \
     -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$STRINGSDATA"
 fi
 
@@ -50,7 +50,7 @@ sources=()
 for file in "$STRINGSDATA"/*.stringsdata; do
   source="$(jq -r .source "$file")"
   case "$source" in
-    "$ROOT_DIR"/Sources/OpenUsage/* | "$ROOT_DIR"/Sources/OpenUsageApp/*) [ -f "$source" ] && sources+=("$file") ;;
+    "$ROOT_DIR"/Sources/TokenCentral/* | "$ROOT_DIR"/Sources/TokenCentralApp/*) [ -f "$source" ] && sources+=("$file") ;;
   esac
 done
 [ ${#sources[@]} -gt 0 ] || { echo "no strings found in $STRINGSDATA" >&2; exit 1; }

@@ -1,4 +1,4 @@
-# OpenUsage
+# TokenCentral
 
 Track your AI coding subscriptions from the macOS menu bar.
 The dashboard opens above the current app’s windows.
@@ -17,15 +17,9 @@ The beta keeps a separate layout so you can go back.
 
 ## Installation
 
-- **Homebrew:**
-
-  ```sh
-  brew install --cask openusage
-  ```
-
 - **Direct download:** grab the latest universal DMG from the
-  [releases page](https://github.com/robinebers/openusage/releases/latest), open it, and drag
-  OpenUsage to your Applications folder.
+  [releases page](https://github.com/ganidhu/tokencentral/releases/latest), open it, and drag
+  TokenCentral to your Applications folder.
 
 The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates. Requires macOS 15
 (Sequoia) or later, on Apple Silicon or Intel.
@@ -50,7 +44,7 @@ The app updates itself with signed, notarized [Sparkle](docs/updates.md) updates
 - **[CLIProxyAPI hubs](docs/cliproxyapi.md)**: every Claude, ChatGPT, Devin, and Grok login on
   a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) server
 
-Add your accounts from the app's Accounts screen. OpenUsage never reads other tools' credentials,
+Add your accounts from the app's Accounts screen. TokenCentral never reads other tools' credentials,
 files, or logs. See [Accounts](docs/accounts.md). Coming from 0.7.x? See
 [Upgrading from 0.7.x](docs/settings.md#upgrading-from-07x).
 
@@ -97,7 +91,7 @@ How everything works is in [docs/](docs/README.md).
 ./script/build_and_run.sh   # build and launch the dev app from dist/
 ```
 
-The dev app has its own bundle identifier, so it runs beside an installed OpenUsage. See
+The dev app has its own bundle identifier, so it runs beside an installed TokenCentral. See
 [debugging](docs/debugging.md).
 
 [AGENTS.md](AGENTS.md) has the build and test commands and the conventions. To learn the code, read
@@ -158,7 +152,7 @@ Pull requests are issue-first:
 3. Open your PR with `Fixes #123`.
 
 Automation closes external PRs that skip this. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report
-security issues privately per [SECURITY.md](SECURITY.md). The OpenUsage name and logo are covered by
+security issues privately per [SECURITY.md](SECURITY.md). The TokenCentral name and logo are covered by
 the [trademark policy](TRADEMARK.md).
 
 </details>

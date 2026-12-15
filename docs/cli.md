@@ -1,13 +1,13 @@
 # Command line
 
-`openusage` prints the usage the app last fetched, as JSON, and exits. It never refreshes, signs in,
+`tokencentral` prints the usage the app last fetched, as JSON, and exits. It never refreshes, signs in,
 reads a credential, or launches the app. The app fetches most accounts every 5 minutes.
 [Antigravity](providers.md#antigravity) updates at sign-in and on manual [refresh](refreshing.md).
 
 ```sh
-openusage                  # every account
-openusage codex            # every ChatGPT account (the provider id stays codex)
-openusage codex@1a2b3c4d   # one account, by its id
+tokencentral                  # every account
+tokencentral codex            # every ChatGPT account (the provider id stays codex)
+tokencentral codex@1a2b3c4d   # one account, by its id
 ```
 
 - The argument is an account id (the `providers` key in the output) or a provider kind from the
@@ -18,9 +18,9 @@ openusage codex@1a2b3c4d   # one account, by its id
 ## Install on `PATH`
 
 - **Settings → Advanced → Command Line → Install…** asks for an administrator password, then links
-  `/usr/local/bin/openusage` to the helper inside OpenUsage. App updates update the command too.
-- Install replaces a link left by another copy of OpenUsage, such as the one 0.7.x installed.
-- **Uninstall** removes the link. A file at that path that OpenUsage didn't install is left alone, and
+  `/usr/local/bin/tokencentral` to the helper inside TokenCentral. App updates update the command too.
+- Install replaces a link left by another copy of TokenCentral, such as the one 0.7.x installed.
+- **Uninstall** removes the link. A file at that path that TokenCentral didn't install is left alone, and
   the setting reads **Unavailable**.
 
 ## Exit codes
@@ -29,13 +29,13 @@ openusage codex@1a2b3c4d   # one account, by its id
 |---|---|
 | 0 | Printed. |
 | 2 | Invalid arguments, or a provider argument that names no account. |
-| 4 | Nothing fetched yet for the named accounts. Open OpenUsage and add or refresh an account. The empty envelope still prints. Also returned when the app's settings can't be opened. |
+| 4 | Nothing fetched yet for the named accounts. Open TokenCentral and add or refresh an account. The empty envelope still prints. Also returned when the app's settings can't be opened. |
 
 ## Output
 
 ```json
 {
-  "schema": "openusage.limits.v2",
+  "schema": "tokencentral.limits.v2",
   "generatedAt": "2026-07-13T01:40:00.000Z",
   "providers": {
     "codex@1a2b3c4d": {

@@ -1,11 +1,11 @@
 ---
 name: release-swift
-description: Cut a release of OpenUsage (Swift menu-bar app): pick a version, generate a categorized changelog, tag from `main`, and publish the GitHub Release with notes. Use to ship an Early Access beta or a stable release.
+description: Cut a release of TokenCentral (Swift menu-bar app): pick a version, generate a categorized changelog, tag from `main`, and publish the GitHub Release with notes. Use to ship an Early Access beta or a stable release.
 ---
 
 # Release Swift
 
-Pushing a `v*` tag on `main` runs `.github/workflows/release.yml`, which builds, signs, notarizes, attaches `OpenUsage-<version>.dmg` to the GitHub Release, and updates the Sparkle `appcast.xml` on `gh-pages`. This skill generates the changelog and creates the GitHub Release as a draft with those notes before it pushes the tag. CI reads the notes from that release for Sparkle's update window, then publishes the same release with the DMG.
+Pushing a `v*` tag on `main` runs `.github/workflows/release.yml`, which builds, signs, notarizes, attaches `TokenCentral-<version>.dmg` to the GitHub Release, and updates the Sparkle `appcast.xml` on `gh-pages`. This skill generates the changelog and creates the GitHub Release as a draft with those notes before it pushes the tag. CI reads the notes from that release for Sparkle's update window, then publishes the same release with the DMG.
 
 ## Channels
 
@@ -52,7 +52,7 @@ Wait for explicit approval of the changelog before changing any files. Accept ed
 Save the approved changelog to `/tmp/notes-v{version}.md` and create the release as a draft before tagging. Add `--prerelease` for a beta:
 
 ```sh
-gh release create v{version} --draft --target main --title "OpenUsage {version}" --notes-file /tmp/notes-v{version}.md
+gh release create v{version} --draft --target main --title "TokenCentral {version}" --notes-file /tmp/notes-v{version}.md
 ```
 
 `release.yml` reads this release's body as the notes in Sparkle's update window, before it builds anything, and fails the release when the release is missing or its body is empty. When it attaches the DMG, it publishes this draft instead of creating a new release. If you abandon the version, delete the draft before you push the tag. Once the tag is pushed, cancel the Release run and confirm it stopped (`gh run view <run-id>`) before you edit or delete the draft, or CI can publish a release with blank notes.
@@ -65,7 +65,7 @@ Before tagging, check that the commit's other release tags (if any) still leave 
 git switch main && git pull --tags
 git tag --points-at HEAD 'v*'
 build="$(script/build_number.sh v{version})" && echo "build $build"
-curl -sf https://robinebers.github.io/openusage/appcast.xml \
+curl -sf https://ganidhu.github.io/tokencentral/appcast.xml \
   | python3 script/check_appcast.py preflight - v{version} "$build"
 ```
 
@@ -89,14 +89,14 @@ CI publishes the draft with the DMG attached. If the run fails, the draft stays 
 ```sh
 gh release view v{version} --json isDraft,isPrerelease,assets,body \
   --jq '{isDraft, isPrerelease, assets:[.assets[].name], bodyLen:(.body|length)}'
-git fetch origin gh-pages && git show origin/gh-pages:appcast.xml | grep -F "OpenUsage-{version}.dmg"
-curl -s "https://robinebers.github.io/openusage/appcast.xml" | grep -F "OpenUsage-{version}.dmg"
-curl -sf "https://robinebers.github.io/openusage/appcast.xml" | python3 script/check_appcast.py verify - v{version}
+git fetch origin gh-pages && git show origin/gh-pages:appcast.xml | grep -F "TokenCentral-{version}.dmg"
+curl -s "https://ganidhu.github.io/tokencentral/appcast.xml" | grep -F "TokenCentral-{version}.dmg"
+curl -sf "https://ganidhu.github.io/tokencentral/appcast.xml" | python3 script/check_appcast.py verify - v{version}
 ```
 
 The second check matters: publishing is two hops — Release pushes `appcast.xml` to the **`gh-pages` branch**, then **`.github/workflows/deploy-pages.yml` on `main`** deploys that branch to the live site (Pages source is "GitHub Actions", not legacy branch deploy). Auto deploy runs on `workflow_run` after Release completes; GitHub sometimes returns **"Deployment failed, try again later"** even though `gh-pages` is already correct. If the branch has the version but the live URL does not after ~10 minutes, check `gh run list --workflow=deploy-pages.yml` and re-run **`gh workflow run deploy-pages.yml --ref main`** (must use `main` — the workflow file is not on `gh-pages`). Sparkle clients only see the live URL.
 
-Require `isDraft=false`, `isPrerelease=true` for beta or `false` for stable, an `OpenUsage-<version>.dmg` asset, `bodyLen>0`, and the version present in the appcast. A stable release must also have a `latest.json` asset: `release.yml` copies it from `v0.6.28` so `0.6.x` installs, which read it from the release marked Latest, can still update. If it is missing, ask the owner before you upload it by hand. The last command must print `Appcast OK`: for a stable version, the newest item without a `sparkle:channel` is this version; for a beta, the newest `beta` item is this version. Either way the item's title and `shortVersionString` are the version. If it fails, the feed needs a hand repair on `gh-pages`; ask the owner before you change it. If a draft was left behind, migrate its notes/assets onto the published release, then delete it — but only once a separate PUBLISHED release for the tag already exists:
+Require `isDraft=false`, `isPrerelease=true` for beta or `false` for stable, an `TokenCentral-<version>.dmg` asset, `bodyLen>0`, and the version present in the appcast. A stable release must also have a `latest.json` asset: `release.yml` copies it from `v0.6.28` so `0.6.x` installs, which read it from the release marked Latest, can still update. If it is missing, ask the owner before you upload it by hand. The last command must print `Appcast OK`: for a stable version, the newest item without a `sparkle:channel` is this version; for a beta, the newest `beta` item is this version. Either way the item's title and `shortVersionString` are the version. If it fails, the feed needs a hand repair on `gh-pages`; ask the owner before you change it. If a draft was left behind, migrate its notes/assets onto the published release, then delete it — but only once a separate PUBLISHED release for the tag already exists:
 
 ```sh
 tag="v{version}"
@@ -113,8 +113,8 @@ fi
 
 `.github/workflows/test-build.yml` builds the same signed, notarized DMG from any branch or commit without a tag, a release, or a feed update, so nobody is offered it. Run `gh workflow run test-build.yml --ref main -f ref=<branch-or-sha>`. It versions the build `<base_version>-test.<shortsha>` (default base `0.8.0-beta.1`) and uploads two artifacts: the DMG and a test `appcast.xml` that lists only that DMG at `http://localhost:8000/`.
 
-- **Install test:** open the DMG and drag OpenUsage over the installed copy.
-- **In-app update test:** put both artifacts in one folder, run `python3 -m http.server 8000` there, run `defaults write com.robinebers.openusage SUFeedURL http://localhost:8000/appcast.xml`, restart OpenUsage, and click **Check for Updates…**. Sparkle reads that user default before the built-in feed. Afterwards run `defaults delete com.robinebers.openusage SUFeedURL`, or the app keeps checking the test feed.
+- **Install test:** open the DMG and drag TokenCentral over the installed copy.
+- **In-app update test:** put both artifacts in one folder, run `python3 -m http.server 8000` there, run `defaults write com.ganidhu.tokencentral SUFeedURL http://localhost:8000/appcast.xml`, restart TokenCentral, and click **Check for Updates…**. Sparkle reads that user default before the built-in feed. Afterwards run `defaults delete com.ganidhu.tokencentral SUFeedURL`, or the app keeps checking the test feed.
 
 ## Changelog template
 
