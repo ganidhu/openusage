@@ -143,9 +143,14 @@ export function layoutRow(
 ): GanttRowLayout {
   const segments = row.segments.map((segment) => {
     const from = ganttDayOffset(today, segment.start);
-    // Ends are exclusive; a same-day segment still covers that day.
+    // Ends are exclusive; a same-day segment still covers that day. The end
+    // instant almost never lands exactly at midnight, so the day containing it
+    // is covered: measure the day a millisecond before the end.
     const to = segment.end
-      ? Math.max(from + 1, ganttDayOffset(today, segment.end))
+      ? Math.max(
+          from + 1,
+          ganttDayOffset(today, new Date(segment.end.getTime() - 1)) + 1
+        )
       : null;
     return { from, to, kind: segment.kind, segment };
   });
