@@ -74,6 +74,7 @@ export function ResetTimeline({ accounts }: { accounts: Account[] }) {
         >
           <GanttLabels title="Metric" />
           <GanttAxis position="top" />
+          <GanttAxis position="bottom" />
           <GanttToday />
           <GanttGrid />
           <GanttBars />
