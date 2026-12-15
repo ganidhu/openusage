@@ -59,8 +59,10 @@ enum MenuBarContentBuilder {
             let readings = account.lines.compactMap { line -> MenuBarContent.Item? in
                 guard line.isSelected(in: selected), include(line) else { return nil }
                 let data = line.data
+                // A reading that stopped reporting has no honest fill: in Remaining mode its empty
+                // `used` would draw a full bar, in Used mode an empty one. Bars skips it instead.
                 return .init(id: line.id, provider: account.provider, label: data.title, value: data.menuBarValue,
-                             fraction: data.fraction, isBounded: data.isBounded)
+                             fraction: data.fraction, isBounded: data.isBounded && data.hasData)
             }
             guard !readings.isEmpty else { continue }
             items.append(contentsOf: readings)
