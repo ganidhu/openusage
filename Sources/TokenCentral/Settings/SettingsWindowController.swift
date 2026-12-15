@@ -94,7 +94,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         }
         NSApp.setActivationPolicy(.regular)
         applyStoredAppearance()
-        showWindow(nil)
         if let window, !window.isVisible {
             let mouseLocation = NSEvent.mouseLocation
             let targetScreen = NSScreen.screens.first { $0.frame.contains(mouseLocation) } ?? NSScreen.main
@@ -107,6 +106,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                 )
             }
         }
+        showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -120,6 +120,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
 extension SettingsWindowController {
     nonisolated(unsafe) private static var sharedInstance: SettingsWindowController?
+
+    /// Whether the settings window is on screen — the updater leaves regular mode alone while it is.
+    @MainActor static var isVisible: Bool {
+        sharedInstance?.window?.isVisible ?? false
+    }
 
     /// Called once at launch with the app's environment owners; later presentations reuse the window.
     static func configure(container: AppContainer, updater: UpdaterController) {

@@ -148,7 +148,9 @@ final class UpdaterController: NSObject, SPUUpdaterDelegate, SPUStandardUserDriv
 
     nonisolated func standardUserDriverWillFinishUpdateSession() {
         MainActor.assumeIsolated {
-            NSApp.setActivationPolicy(.accessory)
+            if !SettingsWindowController.isVisible {
+                NSApp.setActivationPolicy(.accessory)
+            }
             AppLog.info(.updates, "finish updater presentation")
             availableUpdateVersion = nil
         }
