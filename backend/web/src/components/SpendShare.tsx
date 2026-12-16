@@ -32,22 +32,28 @@ export function SpendShare({ accounts, history }: { accounts: Account[]; history
   const [measure, setMeasure] = useState<Measure>("spend");
   const [hovered, setHovered] = useState<number | null>(null);
 
-  const slices = useMemo(() => {
+  // The history endpoint's ?days=30 spans 31 calendar dates (30 days ago through today);
+  // the account strips and this ring both mean the last 30 including today.
+  const cutoff = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+  const slicesFor = (key: Measure) => {
     const totals = new Map<string, number>();
     for (const row of history) {
-      const value = row.totals[measure];
+      if (row.day < cutoff) continue;
+      const value = row.totals[key];
       if (value == null || value <= 0) continue;
       totals.set(row.account_key, (totals.get(row.account_key) ?? 0) + value);
     }
     return [...totals.entries()]
-      .map(([key, value]) => ({
-        key,
+      .map(([accountKey, value]) => ({
+        key: accountKey,
         value,
-        name: accounts.find((account) => account.account_key === key)?.display_name ?? key,
+        name: accounts.find((account) => account.account_key === accountKey)?.display_name ?? accountKey,
       }))
       .filter((slice) => slice.value > 0)
       .sort((a, b) => b.value - a.value);
-  }, [history, accounts, measure]);
+  };
+
+  const slices = useMemo(() => slicesFor(measure), [history, accounts, measure]);
 
   if (slices.length < 2) return null;
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
