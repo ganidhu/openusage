@@ -169,10 +169,10 @@ struct PopoverFooter: View {
         .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
     }
 
-    /// The version over the refresh countdown, as 0.7 showed them.
+    /// The refresh countdown. The version lives in Settings → About: the footer carries live
+    /// controls only, and the countdown is the refresh-now button, not version chrome.
     private var footerIdentity: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("TokenCentral \(AppInfo.version)")
             if !layout.displayGroups.isEmpty { nextUpdateButton }
             #if TOKENCENTRAL_DEVELOPMENT
             DemoDataLabel()
