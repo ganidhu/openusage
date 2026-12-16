@@ -121,6 +121,9 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
     var hub: HubLink?
     var antigravityProfile: AntigravityProfile?
     let addedAt: Date
+    /// Hidden accounts keep their sign-in and refresh but leave every display: the dashboard,
+    /// Priority and the menu bar. They stay editable in Customize so they can come back.
+    var isHidden = false
 
     /// Sign In Again always uses the Console for OpenCode, even when the saved credential is a Go key.
     var authMethod: ProviderAuthMethod {
@@ -142,6 +145,20 @@ struct Account: Codable, Identifiable, Hashable, Sendable {
         self.domain = domain
         self.hub = hub
         self.addedAt = addedAt
+    }
+
+    /// Accounts saved before `isHidden` existed decode as visible.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        kind = try container.decode(ProviderKind.self, forKey: .kind)
+        label = try container.decode(String.self, forKey: .label)
+        organization = try container.decodeIfPresent(String.self, forKey: .organization)
+        domain = try container.decodeIfPresent(String.self, forKey: .domain)
+        hub = try container.decodeIfPresent(HubLink.self, forKey: .hub)
+        antigravityProfile = try container.decodeIfPresent(AntigravityProfile.self, forKey: .antigravityProfile)
+        addedAt = try container.decode(Date.self, forKey: .addedAt)
+        isHidden = try container.decodeIfPresent(Bool.self, forKey: .isHidden) ?? false
     }
 }
 

@@ -23,15 +23,18 @@ struct MenuBarContent: Equatable {
 }
 
 extension WidgetDataStore {
-    /// The editor and status item use the same All Usage cards. Keep an explicitly chosen
-    /// reading available to deselect even while the account has no value for it.
+    /// The editor lists every account, hidden ones included, so they can come back. Keep an
+    /// explicitly chosen reading available to deselect even while the account has no value for it.
     func menuBarFamilies(using layout: LayoutStore) -> [DashboardFamily] {
         let selected = Set(layout.state.menuBarSelections.values.joined())
-        return families(in: layout.displayGroups, keeping: selected)
+        return families(in: layout.displayGroups, keeping: selected, includingHidden: true)
     }
 
+    /// The status item excludes hidden accounts before any unifying, so a hidden member never
+    /// reaches a unified reading either.
     func menuBarItems(using layout: LayoutStore, now: Date = Date()) -> [MenuBarContent.Item] {
-        let accounts = menuBarFamilies(using: layout).flatMap(\.accounts)
+        let pinned = Set(layout.state.menuBarSelections.values.joined())
+        let accounts = families(in: layout.displayGroups, keeping: pinned).flatMap(\.accounts)
         let selected = Set(accounts.flatMap { layout.menuBarIDs(for: $0) })
         return MenuBarContentBuilder.items(accounts: accounts, selected: selected, limit: layout.menuBarLimit) { line in
             !layout.menuBarPriorityOnly ||

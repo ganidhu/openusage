@@ -7,6 +7,9 @@ In **All Usage**, click **Customize** beside the gear to edit the list in place.
 - Click **Open Settings** to open the settings window's [Display pane](settings.md#menu-bar).
   Your choices are already saved when you come back.
 - Click **Done** in the same spot to finish editing. **⌘Z** undoes the last change.
+- Click the eye on an account's name to hide it everywhere — All Usage, Priority and the menu bar —
+  while it stays signed in and keeps refreshing. Hidden accounts dim in Customize; click the eye
+  again to bring one back.
 
 You can also right-click a reading in All Usage and toggle **Show in Menu Bar**.
 A [unified reading](dashboard.md#unify-multiple-accounts) is checked if it’s selected on at

@@ -320,8 +320,10 @@ final class WidgetDataStore {
         families(in: groups).flatMap(\.accounts)
     }
 
-    func families(in groups: [ProviderMetrics], keeping selected: Set<String> = []) -> [DashboardFamily] {
-        DashboardFamily.make(groups: groups, keeping: selected, isWaiting: { provider in
+    /// Hidden accounts leave every display but stay editable in Customize, which passes `includingHidden`.
+    func families(in groups: [ProviderMetrics], keeping selected: Set<String> = [], includingHidden: Bool = false) -> [DashboardFamily] {
+        let groups = includingHidden ? groups : groups.filter { !$0.provider.isHidden }
+        return DashboardFamily.make(groups: groups, keeping: selected, isWaiting: { provider in
             snapshots[provider.id] == nil && (provider.kind.refreshesAutomatically || inFlight[provider.id] != nil)
                 && problem(for: provider.id) == nil
         }) {

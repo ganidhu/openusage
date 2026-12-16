@@ -75,6 +75,7 @@ struct DashboardAccountCaption: View {
     var editingMenuBar = false
 
     @Environment(AccountRenameStore.self) private var renaming: AccountRenameStore?
+    @Environment(AppContainer.self) private var container: AppContainer?
 
     /// A sole default-named account sits under its provider's name. Siblings need separate drag handles.
     private var showsName: Bool {
@@ -105,6 +106,23 @@ struct DashboardAccountCaption: View {
             Spacer(minLength: DashboardGrid.columnGap)
             if let plan {
                 PlanBadge(plan: plan)
+            }
+            if editingMenuBar, account.members.isEmpty, let container {
+                Button {
+                    if let stored = container.accounts.accounts.first(where: { $0.cardID == account.id }) {
+                        container.accounts.setHidden(stored.id, !stored.isHidden)
+                    }
+                } label: {
+                    Image(systemName: account.provider.isHidden ? "eye.slash" : "eye")
+                        .font(DashboardGrid.captionFont)
+                        .foregroundStyle(account.provider.isHidden ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                        .frame(width: DashboardGrid.captionHeight, height: DashboardGrid.captionHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(account.provider.isHidden
+                    ? String(localized: "Show \(account.name)")
+                    : String(localized: "Hide \(account.name)"))
             }
             if editingMenuBar, hasSiblingAccounts {
                 ReorderGrip().accessibilityHidden(true)

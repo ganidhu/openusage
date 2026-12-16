@@ -107,7 +107,7 @@ struct WidgetGroupedListView: View {
                 )
             }
         }
-        .opacity(reorderLift?.id == account.id ? 0 : 1)
+        .opacity(reorderLift?.id == account.id ? 0 : (editingMenuBar && account.provider.isHidden ? 0.45 : 1))
         .reorderFrame(id: account.id)
     }
 

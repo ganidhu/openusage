@@ -1656,6 +1656,16 @@
         }
       }
     },
+    "Hide %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏 %@"
+          }
+        }
+      }
+    },
     "Hide usage and account names from screen recordings.": {
       "localizations": {
         "zh-Hans": {
@@ -3092,6 +3102,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "这些占比来自 Anthropic 报告的本周用量，不是独立限额。"
+          }
+        }
+      }
+    },
+    "Show %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 %@"
           }
         }
       }
