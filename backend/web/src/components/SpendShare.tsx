@@ -54,8 +54,12 @@ export function SpendShare({ accounts, history }: { accounts: Account[]; history
   };
 
   const slices = useMemo(() => slicesFor(measure), [history, accounts, measure]);
+  // Hiding the whole section when one measure is thin would take the toggle with it,
+  // locking the other measure out even when it has plenty to compare.
+  const otherMeasure: Measure = measure === "spend" ? "tokens" : "spend";
+  const otherSlices = useMemo(() => slicesFor(otherMeasure), [history, accounts, otherMeasure]);
 
-  if (slices.length < 2) return null;
+  if (slices.length < 2 && otherSlices.length < 2) return null;
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
 
   return (
@@ -72,7 +76,12 @@ export function SpendShare({ accounts, history }: { accounts: Account[]; history
         </div>
       </div>
       <div className="dark spend-share-body">
-        <div className="spend-share-chart">
+        {slices.length < 2 ? (
+          <div className="spend-share-empty">
+            Not enough {measure === "spend" ? "cost" : "token"} data to compare yet — try the other measure.
+          </div>
+        ) : null}
+        <div className="spend-share-chart" style={slices.length < 2 ? { display: "none" } : undefined}>
           <PieChart
             data={slices.map((slice, index) => ({
               label: slice.name,
@@ -96,7 +105,7 @@ export function SpendShare({ accounts, history }: { accounts: Account[]; history
             />
           </PieChart>
         </div>
-        <ul className="spend-share-legend">
+        <ul className="spend-share-legend" style={slices.length < 2 ? { display: "none" } : undefined}>
           {slices.map((slice, index) => (
             <li
               key={slice.key}
