@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Account, UsageDayRow } from "../api";
 import { PieChart } from "./charts/pie-chart";
 import { PieCenter } from "./charts/pie-center";
@@ -22,6 +22,50 @@ function fmt(value: number, measure: Measure): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1000) return `${Math.round(value / 1000)}k`;
   return String(Math.round(value));
+}
+
+
+// Segmented control with a sliding highlight: the pill glides to the pressed
+// segment instead of the selection repainting in place.
+function MeasureToggle({ value, onChange }: { value: Measure; onChange: (measure: Measure) => void }) {
+  const options: { key: Measure; label: string }[] = [
+    { key: "spend", label: "Cost" },
+    { key: "tokens", label: "Tokens" },
+  ];
+  const itemsRef = useRef<Partial<Record<Measure, HTMLButtonElement | null>>>({});
+  const highlightRef = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const el = itemsRef.current[value];
+    const hl = highlightRef.current;
+    if (el && hl) {
+      hl.style.width = `${el.offsetWidth}px`;
+      hl.style.transform = `translateX(${el.offsetLeft}px)`;
+    }
+  }, [value]);
+  useLayoutEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className="glider" role="group" aria-label="Measure">
+      <span aria-hidden ref={highlightRef} className={`glider-highlight${ready ? " ready" : ""}`} />
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          aria-pressed={option.key === value}
+          className={option.key === value ? "active" : ""}
+          ref={(el) => {
+            itemsRef.current[option.key] = el;
+          }}
+          onClick={() => onChange(option.key)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 // Cross-account share of the last 30 days, mirroring the mac app's Total Spend ring: one slice per
@@ -69,14 +113,7 @@ export function SpendShare({ accounts, history }: { accounts: Account[]; history
     <section className="spend-share">
       <div className="spend-share-head">
         <h2>{measure === "spend" ? "Total Spend" : "Total Tokens"}</h2>
-        <div className="measure-toggle">
-          <button className={measure === "spend" ? "active" : ""} onClick={() => setMeasure("spend")}>
-            Cost
-          </button>
-          <button className={measure === "tokens" ? "active" : ""} onClick={() => setMeasure("tokens")}>
-            Tokens
-          </button>
-        </div>
+        <MeasureToggle value={measure} onChange={setMeasure} />
       </div>
       <div className="dark spend-share-body">
         {slices.length < 2 ? (

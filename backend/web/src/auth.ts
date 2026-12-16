@@ -7,7 +7,7 @@ import { config } from "./config";
 const TOKEN_KEY = "tokencentral.web.token";
 const STATE_KEY = "tokencentral.web.pkce";
 
-export type Session = { accessToken: string; scope: string };
+export type Session = { accessToken: string; scope: string; name?: string; email?: string };
 
 function base64url(bytes: Uint8Array): string {
   let binary = "";
@@ -79,6 +79,17 @@ export async function completeSignIn(): Promise<Session | null> {
   const payload = await response.json();
   if (!response.ok) throw new Error(payload?.error_description ?? payload?.error ?? "Sign-in failed.");
   const session: Session = { accessToken: payload.access_token, scope: payload.scope ?? "" };
+  // OIDC sign-in carries the profile in the id token; it is display-only identity here,
+  // decoded without verification because it just arrived over TLS from the issuer itself.
+  if (typeof payload.id_token === "string") {
+    try {
+      const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(payload.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+      if (typeof claims.name === "string") session.name = claims.name;
+      if (typeof claims.email === "string") session.email = claims.email;
+    } catch {
+      // A session without display identity still works; the menu just shows less.
+    }
+  }
   sessionStorage.setItem(TOKEN_KEY, JSON.stringify(session));
   sessionStorage.removeItem(STATE_KEY);
   window.history.replaceState({}, "", window.location.pathname);
