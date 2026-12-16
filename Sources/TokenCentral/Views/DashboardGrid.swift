@@ -12,8 +12,10 @@ enum DashboardGrid {
     static let columnGap: CGFloat = 8
     static let rowHeight: CGFloat = 22
     static let levelHeight: CGFloat = 9
-    static let labelWidth: CGFloat = 90
-    static let valueWidth: CGFloat = 52
+    static let labelWidth: CGFloat = 81
+    static let valueWidth: CGFloat = 49
+    /// Breathing room between an account's limit rows and its cost/token history rows.
+    static let historyGap: CGFloat = 10
     /// Fits the widest countdown in the app's language: 56pt in English, wider for longer translations.
     static let resetWidth: CGFloat = {
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)

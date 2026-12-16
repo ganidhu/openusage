@@ -406,6 +406,38 @@ extension DashboardLiveLayoutTests {
         XCTAssertEqual(data.menuBarItems(using: layout).map(\.id), [other + ".credits", work + ".session", weekly, session])
         XCTAssertEqual(data.accounts(in: layout.displayGroups).last?.lines.map(\.id), [weekly, session])
     }
+
+    /// History rows sit apart from the limit rows above them: the first history row carries the gap.
+    func testTheFirstHistoryRowOpensTheHistoryGroupWithAGap() async throws {
+        let defaults = isolatedDefaults()
+        let accounts = AccountStore(defaults: defaults, vault: InMemoryCredentialVault())
+        let account = try accounts.add(kind: .codex, label: "Personal", credential: .apiKey("unused"))
+        let snapshot = ProviderSnapshot(
+            providerID: account.cardID, displayName: "ChatGPT",
+            lines: [
+                .percent("Session", 40),
+                .percent("Weekly", 30),
+                .values(label: "Today", values: [MetricValue(number: 1000, kind: .count, label: "tokens")]),
+                .values(label: "Yesterday", values: [MetricValue(number: 2000, kind: .count, label: "tokens")]),
+            ]
+        )
+        let container = AppContainer.forTesting(accounts: accounts, defaults: defaults)
+        container.dataStore.snapshots[account.cardID] = snapshot
+        let (window, host, frames) = hostList(container)
+        defer { window.close() }
+        let weeklyID = "\(account.cardID).weekly"
+        let todayID = "\(account.cardID).today"
+        let yesterdayID = "\(account.cardID).yesterday"
+        try await waitUntil { frames.byID[todayID] != nil && frames.byID[yesterdayID] != nil }
+        host.layoutSubtreeIfNeeded()
+        let weekly = try XCTUnwrap(frames.byID[weeklyID])
+        let today = try XCTUnwrap(frames.byID[todayID])
+        let yesterday = try XCTUnwrap(frames.byID[yesterdayID])
+        let beforeHistory = today.minY - weekly.maxY
+        let withinHistory = yesterday.minY - today.maxY
+        XCTAssertGreaterThanOrEqual(beforeHistory - withinHistory, DashboardGrid.historyGap - 1,
+                                    "the first history row sits a gap below the limit rows")
+    }
 }
 
 @MainActor private final class PrivacyProbe {
