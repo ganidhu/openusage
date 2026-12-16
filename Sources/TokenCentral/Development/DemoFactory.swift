@@ -83,7 +83,9 @@ enum DemoFactory {
                 refreshedAt: now
             )
             if descriptors[index].contains(where: { $0.historyRow != nil }) {
-                HistoryRow.append(to: &snapshot, for: descriptors[index], in: history(now: now, using: &random))
+                let generated = history(now: now, using: &random)
+                HistoryRow.append(to: &snapshot, for: descriptors[index], in: generated)
+                snapshot.usageHistory = generated
             }
             if account.kind == .claude {
                 let duet = Double.random(in: 5...25, using: &random).rounded()

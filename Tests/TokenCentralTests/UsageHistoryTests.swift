@@ -35,6 +35,37 @@ final class UsageHistoryTests: XCTestCase {
         }
     }
 
+    func testTodayReportedButUnreadFoldsIntoLongerWindows() throws {
+        // OpenRouter's activity ends yesterday, but its keys report today's spend: a window covering
+        // today picks the report up for the one unread day instead of dropping today's charges.
+        var sparse = history([1: UsageDay(totals: UsageTotals(values: [.spend: 5, .tokens: 100]))])
+        sparse.reported = [.today: UsageTotals(values: [.spend: 2])]
+
+        let month = sparse.summary(over: .lastDays(30))
+        XCTAssertEqual(month.usage.totals[.spend], 7, "yesterday's read day plus today's report")
+        XCTAssertEqual(month.usage.totals[.tokens], 100)
+        XCTAssertEqual(month.unread, 28, "today's report covers one of the 29 unread days")
+
+        XCTAssertEqual(sparse.summary(over: .today).usage.totals[.spend], 2, "today itself reads the same report")
+        XCTAssertNil(history([:]).summary(over: .yesterday).usage.totals[.spend], "yesterday never covers today")
+    }
+
+    func testTodayReportedDoesNotDoubleCountAReadToday() throws {
+        var read = history([0: UsageDay(totals: UsageTotals(values: [.spend: 3]))])
+        read.reported = [.today: UsageTotals(values: [.spend: 3])]
+
+        XCTAssertEqual(read.summary(over: .lastDays(30)).usage.totals[.spend], 3, "a read today already holds the report")
+    }
+
+    func testAExactWindowReportStillWinsOverTheSum() throws {
+        var full = history(everyDay(UsageTotals(values: [.spend: 1])))
+        full.reported = [.lastDays(30): UsageTotals(values: [.spend: 42])]
+
+        let exact = full.summary(over: .lastDays(30))
+        XCTAssertEqual(exact.usage.totals[.spend], 42)
+        XCTAssertEqual(exact.unread, 0)
+    }
+
     func testAZeroFromReadDaysConfirmsNoUsageOnlyWhenNoDayFailed() throws {
         let row = HistoryRow.window(.lastDays(2), .tokens)
         let expected = MetricLine.values(label: "Last 2 Days", values: [MetricValue(number: 0, kind: .count, label: "tokens")])

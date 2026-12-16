@@ -33,6 +33,8 @@ Provider, model, plan, and organization names show as the provider reports them.
 - **Reset Times.** `Resets 3h 25m` or `Resets Wed 4:00 PM`.
 - **Pace Marks.** A tick on each bar and Priority ring where usage would be at an even pace through
   the window. Off by default.
+- **Total Spend Card.** A cross-provider cost and token ring at the top of All Usage. On by default;
+  it only shows when an account reports usage history.
 
 Click a limit's amount or reset on the dashboard to flip either one.
 

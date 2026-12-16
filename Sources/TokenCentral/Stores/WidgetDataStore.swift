@@ -62,6 +62,11 @@ final class WidgetDataStore {
         didSet { defaults.set(showsPaceMarks, forKey: Self.paceMarksKey) }
     }
 
+    /// The cross-provider Total Spend card at the top of All Usage. See `TotalSpendSetting`.
+    var showsTotalSpend: Bool {
+        didSet { defaults.set(showsTotalSpend, forKey: TotalSpendSetting.key) }
+    }
+
     /// The limits that were burning fast at their last reading, with their window's reset. See `BurningFast`.
     private(set) var burningFastWindows: [String: Date] = [:]
 
@@ -95,6 +100,7 @@ final class WidgetDataStore {
         self.showsBurningFast = defaults.bool(forKey: Self.priorityBurningFastKey, default: true)
         self.showsUseItOrLoseIt = defaults.bool(forKey: Self.priorityUseItOrLoseItKey, default: true)
         self.showsPaceMarks = defaults.bool(forKey: Self.paceMarksKey, default: false)
+        self.showsTotalSpend = defaults.bool(forKey: TotalSpendSetting.key, default: true)
         self.snapshots = cache.load(for: registry.providers)
         for (id, snapshot) in snapshots { providersByID[id]?.restore(snapshot) }
     }

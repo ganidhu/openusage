@@ -22,6 +22,11 @@ struct SettingsDisplayPane: View {
                     Toggle("Pace Marks", isOn: $dataStore.showsPaceMarks)
                         .labelsHidden()
                 }
+                SettingsDivider()
+                SettingsRow(icon: "chart.pie", title: "Total Spend Card", subtitle: "Cross-provider totals at the top of All Usage.") {
+                    Toggle("Total Spend Card", isOn: $dataStore.showsTotalSpend)
+                        .labelsHidden()
+                }
             }
 
             SettingsGroup("Menu Bar") {

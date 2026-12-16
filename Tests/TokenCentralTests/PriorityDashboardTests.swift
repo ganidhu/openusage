@@ -126,6 +126,40 @@ final class PriorityDashboardTests: QuietWindowTestCase {
         try await waitUntil { hosted.frames.byID[first].map { abs($0.minY - top) < 1 } == true }
     }
 
+    /// Total Spend is a cross-provider total, not one of the readings hiding empties displayGroups:
+    /// it stays up when the user hides every individual metric.
+    func testTotalSpendCardStaysWhenEveryReadingIsHidden() async throws {
+        useAccessibilityTree()
+        let defaults = isolatedDefaults()
+        let store = AccountStore(defaults: defaults, vault: InMemoryCredentialVault())
+        let account = try store.add(kind: .codex, label: "Work", credential: .apiKey("key")).cardID
+        let container = AppContainer.forTesting(accounts: store, defaults: defaults)
+        container.popover.dashboardTab = .allUsage
+        container.dataStore.snapshots[account] = ProviderSnapshot(
+            providerID: account, displayName: "ChatGPT", plan: "Plus",
+            lines: [.progress(label: "Session", used: 10, limit: 100, format: .percent)]
+        )
+        let view = DashboardView()
+            .defaultAppStorage(defaults)
+            .environment(\.reduceAnimations, true)
+            .tokenCentralEnvironment(container, updater: UpdaterController())
+        let (_, host) = show(view, in: .titled, size: CGSize(width: PanelMetrics.width, height: 300))
+        func card() -> NSObject? {
+            accessibilityNodes(in: host).first { $0.value(forKey: "accessibilityLabel") as? String == "Total Spend Metric" }
+        }
+        try await waitUntil { card() != nil }
+
+        let all = container.layout.visibleDescriptors.map(\.id)
+        XCTAssertFalse(all.isEmpty)
+        container.layout.setMetrics(all, shown: false)
+        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertNotNil(card(), "the card is a total, not a hidden reading")
+        XCTAssertTrue(accessibilityNodes(in: host).contains {
+            ($0.value(forKey: "accessibilityValue") as? String ?? $0.value(forKey: "accessibilityLabel") as? String ?? "")
+                .contains("Every metric is hidden")
+        }, "the hidden-readings note still explains the empty list")
+    }
+
     func testFirstAccountCanBeAddedFromEitherEmptyTab() async throws {
         let defaults = isolatedDefaults()
         let registry = WidgetRegistry(providers: [], descriptors: [])
@@ -134,6 +168,7 @@ final class PriorityDashboardTests: QuietWindowTestCase {
             popover.dashboardTab = tab
             let view = DashboardContentView(reorderLift: .constant(nil), scrollPosition: .constant(ScrollPosition(edge: .top)))
                 .environment(LayoutStore(registry: registry, defaults: defaults))
+                .environment(WidgetDataStore(registry: registry, providers: [], defaults: defaults))
                 .environment(popover)
                 .environment(UpdaterController())
             let (window, host) = show(view, in: .titled, size: CGSize(width: PanelMetrics.width, height: 300))

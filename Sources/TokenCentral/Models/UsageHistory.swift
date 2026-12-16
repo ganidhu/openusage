@@ -132,12 +132,23 @@ struct UsageHistory: Hashable, Sendable {
     func summary(over window: UsageWindow) -> (usage: UsageDay, unread: Int) {
         var usage = UsageDay(totals: UsageTotals())
         var unread = 0
+        var coversToday = false
         if let offsets = window.dayOffsets {
+            coversToday = offsets.contains(0)
             for start in Self.dayStarts(offsets, now: asOf, calendar: calendar) {
                 if let day = days[start] { usage.add(day) } else { unread += 1 }
             }
         } else if let interval = calendar.dateInterval(of: window == .thisWeek ? .weekOfYear : .month, for: asOf) {
+            coversToday = true
             for day in days.filter({ interval.contains($0.key) }).values { usage.add(day) }
+        }
+        // A source that can't read today (OpenRouter's activity ends yesterday) still reports it: when the
+        // window covers today and today is unread, the provider's own report of today stands in for the
+        // missing day, the same way a window's exact report stands in for its sum.
+        let todayStart = calendar.startOfDay(for: asOf)
+        if coversToday, days[todayStart] == nil, let reportedToday = reported[.today] {
+            usage.add(UsageDay(totals: reportedToday))
+            if unread > 0 { unread -= 1 }
         }
         if let reported = reported[window] {
             usage.totals.values.merge(reported.values) { _, reported in reported }
