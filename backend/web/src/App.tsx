@@ -5,6 +5,7 @@ import { MetricLineView } from "./components/MetricLineView";
 import { HistoryChart } from "./components/HistoryChart";
 import { demoAccounts, demoDevices, demoHistory } from "./demo";
 import { ResetTimeline } from "./components/ResetTimeline";
+import { SpendShare } from "./components/SpendShare";
 
 function timeAgo(iso: string): string {
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -168,6 +169,7 @@ export default function App() {
       <main>
         {error && <div className="error-banner">{error}</div>}
         <ResetTimeline accounts={accounts} />
+        <SpendShare accounts={accounts} history={history} />
         {accounts.length === 0 && !error && (
           <div className="empty-state">
             Nothing here yet.

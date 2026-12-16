@@ -77,7 +77,7 @@ export const demoHistory: UsageDayRow[] = [
   ...[20, 15, 10, 6, 3, 1, 0].map((back, index) => ({
     account_key: "claude:acct-1",
     day: dayOffset(back),
-    totals: { tokens: 1_200_000 + ((index * 424_242) % 4_000_000) },
+    totals: { spend: 4.2 + ((index * 53) % 14) / 2, tokens: 1_200_000 + ((index * 424_242) % 4_000_000) },
     by_model: null,
   })),
 ];

@@ -18,10 +18,13 @@ export function HistoryChart({ rows, measure }: { rows: UsageDayRow[]; measure?:
 
   const days: { day: string; value: number }[] = [];
   const today = new Date();
+  // Rows are labeled with the syncing Mac's local dates, so the strip's day keys are
+  // computed in local time too — a UTC key shifts every bar by up to a day.
+  const localKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   for (let i = 29; i >= 0; i--) {
     const date = new Date(today.getTime() - i * 86_400_000);
-    const key = date.toISOString().slice(0, 10);
-    days.push({ day: key, value: byDay.get(key) ?? 0 });
+    days.push({ day: localKey(date), value: byDay.get(localKey(date)) ?? 0 });
   }
   const max = Math.max(...days.map((d) => d.value), 0);
   if (max <= 0) return null;
