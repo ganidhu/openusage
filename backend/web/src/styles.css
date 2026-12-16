@@ -370,3 +370,17 @@ main { padding: 20px 24px 48px; max-width: 1400px; margin: 0 auto; }
 
 .gantt-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 .gantt-host [data-slot="gantt-chart"] { font-size: 12px; }
+
+.spend-share { margin-bottom: 24px; }
+.spend-share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.measure-toggle { display: inline-flex; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 2px; gap: 2px; }
+.measure-toggle button { border: none; background: transparent; color: inherit; padding: 4px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; opacity: 0.7; }
+.measure-toggle button.active { background: rgba(255,255,255,0.12); opacity: 1; }
+.spend-share-body { display: flex; gap: 24px; align-items: center; }
+.spend-share-chart { flex: 0 0 auto; }
+.spend-share-legend { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.spend-share-legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 6px; border-radius: 6px; cursor: default; }
+.spend-share-legend li.hovered { background: rgba(255,255,255,0.05); }
+.spend-share-legend .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.spend-share-legend .legend-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spend-share-legend .legend-value { opacity: 0.7; font-variant-numeric: tabular-nums; }
