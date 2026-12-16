@@ -33,8 +33,11 @@ export function SpendShare({ accounts, history }: { accounts: Account[]; history
   const [hovered, setHovered] = useState<number | null>(null);
 
   // The history endpoint's ?days=30 spans 31 calendar dates (30 days ago through today);
-  // the account strips and this ring both mean the last 30 including today.
-  const cutoff = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+  // the account strips and this ring both mean the last 30 including today. Rows are
+  // labeled with the syncing Mac's local dates, so the cutoff is computed in local time
+  // too — a UTC cutoff shifts the window by up to a day for most timezones.
+  const cutoffDate = new Date(Date.now() - 29 * 86_400_000);
+  const cutoff = `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth() + 1).padStart(2, "0")}-${String(cutoffDate.getDate()).padStart(2, "0")}`;
   const slicesFor = (key: Measure) => {
     const totals = new Map<string, number>();
     for (const row of history) {
