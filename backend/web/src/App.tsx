@@ -123,8 +123,8 @@ export default function App() {
   if (!session) {
     return (
       <div className="signin">
-        <h2>OpenUsage</h2>
-        <p>Sign in with your GAK account to see your AI usage limits from every Mac running OpenUsage.</p>
+        <h2>TokenCentral</h2>
+        <p>Sign in with your GAK account to see your AI usage limits from every Mac running TokenCentral.</p>
         {error && <div className="error-banner">{error}</div>}
         <button
           className="primary"
@@ -148,7 +148,7 @@ export default function App() {
       <header>
         <div>
           <h1>
-            OpenUsage
+            TokenCentral
             <span className="subtitle">web sync</span>
           </h1>
         </div>
@@ -172,7 +172,7 @@ export default function App() {
           <div className="empty-state">
             Nothing here yet.
             <br />
-            Open OpenUsage on your Mac, sign in to Sync in Settings, and your usage shows up here.
+            Open TokenCentral on your Mac, sign in to Sync in Settings, and your usage shows up here.
           </div>
         )}
         {grouped.map(({ device, deviceId, rows }) => (

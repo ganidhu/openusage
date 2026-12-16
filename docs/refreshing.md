@@ -1,6 +1,6 @@
 # Refreshing
 
-OpenUsage refreshes most accounts every 5 minutes. There is no setting for the interval.
+TokenCentral refreshes most accounts every 5 minutes. There is no setting for the interval.
 
 [Antigravity](providers.md#antigravity) updates only at sign-in and on manual refresh, including
 **⌘R**. Launch and wake leave its last reading in place. If a signed-in account has no saved
@@ -56,11 +56,11 @@ For accounts that refresh automatically, a failed read can delay the next try:
   stays offline.
 - If the Mac had no network path, the account tries again on its own after 2, 4, 8, 16, and 32
   seconds, and isn't flagged meanwhile. This covers the moment after launch when macOS keeps
-  OpenUsage off the local network, so a [hub](cliproxyapi.md) on it can't be reached yet. If every
+  TokenCentral off the local network, so a [hub](cliproxyapi.md) on it can't be reached yet. If every
   retry fails, it counts as a failed refresh.
 - A manual refresh skips the wait.
 
-When a provider rate-limits OpenUsage (HTTP 429, or GitHub's HTTP 403), the account waits as long as
+When a provider rate-limits TokenCentral (HTTP 429, or GitHub's HTTP 403), the account waits as long as
 `Retry-After` asks, up to an hour, or on the doubling schedule. Claude's wait covers every card
 signed in to the same Anthropic login, and survives a relaunch.
 
@@ -68,13 +68,13 @@ An account that doesn't answer within two minutes shows "Refresh timed out after
 again on a later pass.
 
 Values more than two refresh cycles old get a clock next to the account's name, and the
-[`openusage` command](cli.md) marks them `"stale": true`.
+[`tokencentral` command](cli.md) marks them `"stale": true`.
 
 ## Expired sign-ins
 
 The Antigravity CLI manages its own sign-in. Other sign-ins that can be renewed (Claude, ChatGPT,
 Grok, Amp, and OpenCode Console) renew 5 minutes before they expire. Grok Build renews in the last 7 days of
-its 60-day token. If the provider refuses the token anyway (HTTP 401), OpenUsage renews once and
+its 60-day token. If the provider refuses the token anyway (HTTP 401), TokenCentral renews once and
 retries.
 
 If the provider still refuses the token or refuses the renewal, the warning says the sign-in

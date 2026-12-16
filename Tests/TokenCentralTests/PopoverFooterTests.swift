@@ -1,0 +1,35 @@
+import AppKit
+import SwiftUI
+import XCTest
+@testable import TokenCentral
+
+@MainActor
+final class PopoverFooterTests: QuietWindowTestCase {
+    /// As in 0.7, the footer's left side reads on two lines: the app and its version, then the refresh countdown.
+    func testTheVersionSitsOverTheNextUpdate() async throws {
+        useAccessibilityTree()
+        let defaults = isolatedDefaults()
+        let store = AccountStore(defaults: defaults, vault: InMemoryCredentialVault())
+        try store.add(kind: .claude, label: "Personal", credential: .apiKey("key"))
+        let container = AppContainer.forTesting(accounts: store, defaults: defaults)
+        let footer = PopoverFooter(screen: .dashboard)
+            .frame(width: PanelMetrics.width)
+            .tokenCentralEnvironment(container, updater: UpdaterController())
+        let (window, host) = show(footer)
+        defer { window.close() }
+        func labelled(in view: NSView) -> [(text: String, frame: NSRect)] {
+            accessibilityNodes(in: view).compactMap { node in
+                let text = node.value(forKey: "accessibilityValue") as? String ?? node.value(forKey: "accessibilityLabel") as? String
+                let frame = (node.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue
+                return text.flatMap { text in frame.map { (text, $0) } }
+            }
+        }
+        let versionText = "TokenCentral \(AppInfo.version)"
+        func frame(_ match: (String) -> Bool) -> NSRect? { labelled(in: host).first { match($0.text) }?.frame }
+        try await waitUntil { frame { $0 == versionText } != nil && frame { $0.hasPrefix("Next update in") } != nil }
+        let version = try XCTUnwrap(frame { $0 == versionText })
+        let nextUpdate = try XCTUnwrap(frame { $0.hasPrefix("Next update in") })
+        XCTAssertGreaterThanOrEqual(version.minY, nextUpdate.maxY - 1, "the version is the first line, above the countdown")
+        XCTAssertEqual(version.minX, nextUpdate.minX, accuracy: 1, "both lines start at the same edge")
+    }
+}

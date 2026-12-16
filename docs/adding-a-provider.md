@@ -6,7 +6,7 @@ compute spend from logs or pricing.
 
 ## 1. Declare the kind
 
-Add a `ProviderKind` case in `Sources/OpenUsage/Models/Account.swift`. Its raw value is the provider's
+Add a `ProviderKind` case in `Sources/TokenCentral/Models/Account.swift`. Its raw value is the provider's
 id on the [command line](cli.md) and in saved accounts, so it never changes afterwards. The build
 then fails at each switch the kind has to join:
 
@@ -19,7 +19,7 @@ then fails at each switch the kind has to join:
 
 - Put the default sign-in first in `authMethods`. With multiple methods, the add sheet shows a
   choice, as it does for OpenCode and Copilot.
-- Add the icon at `Sources/OpenUsage/Resources/ProviderIcons/<raw value>.svg`. `ProviderMarksTests`
+- Add the icon at `Sources/TokenCentral/Resources/ProviderIcons/<raw value>.svg`. `ProviderMarksTests`
   fails without it.
 
 ## 2. Add the sign-in
@@ -35,7 +35,7 @@ return `kind.displayName`; the account is then saved as "<Name> Account".
 
 ## 3. Fetch and map usage
 
-Create `Sources/OpenUsage/Providers/<Name>/` with:
+Create `Sources/TokenCentral/Providers/<Name>/` with:
 
 - `<Name>UsageClient`: a struct with `var http: any HTTPClient`. Send each request with its `get`,
   `post`, or `postForm`; a sign-in sends its own the same way. The injected client applies the user's
@@ -69,7 +69,7 @@ Then declare the metrics and wire up the runtime:
 ## 5. Test
 
 Test the mapper against recorded responses (success, empty plan, error) and the login's parsing,
-under `Tests/OpenUsageTests/`. Run `script/test_quiet.sh --filter <Name>`.
+under `Tests/TokenCentralTests/`. Run `script/test_quiet.sh --filter <Name>`.
 
 ## 6. Document
 

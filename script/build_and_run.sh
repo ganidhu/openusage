@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds OpenUsage, stages a signed .app bundle under dist/, and launches it in place — no install
+# Builds TokenCentral, stages a signed .app bundle under dist/, and launches it in place — no install
 # to /Applications. The dev build:
 #   - is signed with a stable Apple Development identity, so keychain/permission grants stick across
 #     rebuilds (macOS keys those to the signing identity + bundle id, not the install location);
-#   - uses its own bundle id (com.robinebers.openusage.dev), so it never touches the real installed
+#   - uses its own bundle id (com.ganidhu.tokencentral.dev), so it never touches the real installed
 #     app's settings or keychain. To run against the real app's data instead, set BUNDLE_ID to
-#     com.robinebers.openusage below;
+#     com.ganidhu.tokencentral below;
 #   - ships no Sparkle feed, so it never checks for or installs updates (test updates with a real
 #     signed + notarized release build — that's the only honest way).
 #   - includes the development-only Sample Data switch and a signed sibling demo app. Production
@@ -16,17 +16,17 @@ set -euo pipefail
 # Usage: script/build_and_run.sh [run|build|logs|verify]
 # Env:   CODESIGN_IDENTITY  override signing identity (exact name or hash)
 #        CONFIG             "release" (default) or "debug"
-#        BUNDLE_ID          defaults to com.robinebers.openusage.dev; other identities omit demo code
+#        BUNDLE_ID          defaults to com.ganidhu.tokencentral.dev; other identities omit demo code
 
 MODE="${1:-run}"
 CONFIG="${CONFIG:-release}"
 
-TARGET_NAME="OpenUsage"                 # SwiftPM target / binary name
-APP_DISPLAY="OpenUsage"                 # user-facing app name
-BUNDLE_ID="${BUNDLE_ID:-com.robinebers.openusage.dev}"
-DEMO_BUNDLE_ID="com.robinebers.openusage.dev.demo"
+TARGET_NAME="TokenCentral"                 # SwiftPM target / binary name
+APP_DISPLAY="TokenCentral"                 # user-facing app name
+BUNDLE_ID="${BUNDLE_ID:-com.ganidhu.tokencentral.dev}"
+DEMO_BUNDLE_ID="com.ganidhu.tokencentral.dev.demo"
 DEVELOPMENT_BUILD=false
-[ "$BUNDLE_ID" = "com.robinebers.openusage.dev" ] && DEVELOPMENT_BUILD=true
+[ "$BUNDLE_ID" = "com.ganidhu.tokencentral.dev" ] && DEVELOPMENT_BUILD=true
 MIN_SYSTEM_VERSION="15.0"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -42,13 +42,13 @@ APP_MACOS="$APP_CONTENTS/MacOS"
 APP_HELPERS="$APP_CONTENTS/Helpers"
 APP_RESOURCES="$APP_CONTENTS/Resources"
 APP_BINARY="$APP_MACOS/$TARGET_NAME"
-DEMO_APP_BUNDLE="$DIST_DIR/OpenUsage Demo.app"
+DEMO_APP_BUNDLE="$DIST_DIR/TokenCentral Demo.app"
 DEMO_APP_BINARY="$DEMO_APP_BUNDLE/Contents/MacOS/$TARGET_NAME"
-CLI_BINARY="$APP_HELPERS/openusage"
+CLI_BINARY="$APP_HELPERS/tokencentral"
 INFO_PLIST="$APP_CONTENTS/Info.plist"
-SIGN_ENTITLEMENTS="$ROOT_DIR/script/OpenUsage.local.entitlements.plist"
+SIGN_ENTITLEMENTS="$ROOT_DIR/script/TokenCentral.local.entitlements.plist"
 
-# Stop only the dev builds staged here, never an installed OpenUsage with the same executable name.
+# Stop only the dev builds staged here, never an installed TokenCentral with the same executable name.
 pkill -f "^$APP_BINARY" >/dev/null 2>&1 || true
 if "$DEVELOPMENT_BUILD"; then pkill -f "^$DEMO_APP_BINARY" >/dev/null 2>&1 || true; fi
 
@@ -56,13 +56,13 @@ echo "==> swift build ($CONFIG)"
 BUILD_ARGS=(-c "$CONFIG")
 BUILD_ARTIFACTS="$ROOT_DIR/.build/artifacts"
 if "$DEVELOPMENT_BUILD"; then
-  BUILD_ARGS+=(--scratch-path "$ROOT_DIR/.build/development" -Xswiftc -DOPENUSAGE_DEVELOPMENT)
+  BUILD_ARGS+=(--scratch-path "$ROOT_DIR/.build/development" -Xswiftc -DTOKENCENTRAL_DEVELOPMENT)
   BUILD_ARTIFACTS="$ROOT_DIR/.build/development/artifacts"
 fi
 swift build "${BUILD_ARGS[@]}"
 BUILD_DIR="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
 BUILD_BINARY="$BUILD_DIR/$TARGET_NAME"
-BUILD_CLI_BINARY="$BUILD_DIR/openusage-cli"
+BUILD_CLI_BINARY="$BUILD_DIR/tokencentral-cli"
 
 if [ ! -x "$BUILD_BINARY" ]; then
   echo "missing built binary: $BUILD_BINARY" >&2
@@ -94,8 +94,8 @@ vtool -set-build-version macos "$MIN_SYSTEM_VERSION" 26.0 -replace -output "$APP
 mv "$APP_BINARY.tmp" "$APP_BINARY"
 chmod +x "$APP_BINARY"
 # Stage every SwiftPM resource bundle produced by the build (the app's own
-# OpenUsage_OpenUsage.bundle, which carries the provider SVGs)
-# into Contents/Resources, the standard app layout. Bundle.openUsageResources
+# TokenCentral_TokenCentral.bundle, which carries the provider SVGs)
+# into Contents/Resources, the standard app layout. Bundle.tokenCentralResources
 # (see Support/ResourceBundle.swift) loads it from there.
 shopt -s nullglob
 for bundle in "$BUILD_DIR"/*.bundle; do
@@ -104,7 +104,7 @@ done
 shopt -u nullglob
 
 # SwiftPM copies a string catalog raw, so compile it into the app's own Resources, where Bundle.main finds it.
-xcrun xcstringstool compile "$ROOT_DIR/Sources/OpenUsage/Localizable.xcstrings" --output-directory "$APP_RESOURCES"
+xcrun xcstringstool compile "$ROOT_DIR/Sources/TokenCentral/Localizable.xcstrings" --output-directory "$APP_RESOURCES"
 
 # Install the prebuilt app icon, like the release build: actool crashes on the Icon Composer source
 # (assets/AppIcon.icon) on current toolchains, so script/compile_icon.sh regenerates
@@ -199,8 +199,8 @@ if "$DEVELOPMENT_BUILD"; then
   rm -rf "$DEMO_APP_BUNDLE"
   ditto "$APP_BUNDLE" "$DEMO_APP_BUNDLE"
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $DEMO_BUNDLE_ID" "$DEMO_APP_BUNDLE/Contents/Info.plist"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleName OpenUsage Demo" "$DEMO_APP_BUNDLE/Contents/Info.plist"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName OpenUsage Demo" "$DEMO_APP_BUNDLE/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleName TokenCentral Demo" "$DEMO_APP_BUNDLE/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName TokenCentral Demo" "$DEMO_APP_BUNDLE/Contents/Info.plist"
   if [ -n "$CODESIGN_IDENTITY" ]; then
     /usr/bin/codesign --force --options runtime --sign "$CODESIGN_IDENTITY" \
       --entitlements "$SIGN_ENTITLEMENTS" "$DEMO_APP_BUNDLE" >/dev/null

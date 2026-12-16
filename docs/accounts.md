@@ -16,7 +16,7 @@ on the dashboard.
 | Sign-in | What to do |
 |---|---|
 | Browser | Sign in in the browser that opens. If it shows a code, paste it and click **Continue**. |
-| [Antigravity](providers.md#antigravity) CLI | Install `agy` 1.5.22 or later, sign in with Google, and paste the code into OpenUsage. |
+| [Antigravity](providers.md#antigravity) CLI | Install `agy` 1.5.22 or later, sign in with Google, and paste the code into TokenCentral. |
 | Device code | Copy the code, click **Open Browser**, and enter it if the page doesn't fill it in. |
 | API key | Create a key on the linked page, paste it, and click **Add Account**. |
 | Organization billing | Enter the organization and a token from an owner or billing manager, and click **Add Account**. |
@@ -31,7 +31,7 @@ To add the logins of a CLIProxyAPI server, click **CLIProxyAPI** at the bottom o
 - An account takes the email or name the provider reports. API-key accounts other than Ollama
   are named after the provider, such as "OpenRouter Account". If the Antigravity CLI omits the
   email, the name starts as "Antigravity Account".
-- A sign-in or key you already use isn't added twice. For Antigravity, OpenUsage can check for a
+- A sign-in or key you already use isn't added twice. For Antigravity, TokenCentral can check for a
   duplicate only when the CLI identifies the account.
 - A Claude account or Devin email in two organizations counts as two accounts, and so does a GitHub
   user on github.com and on a GHE.com domain.
@@ -61,7 +61,7 @@ account from a CLIProxyAPI hub, remove the login on the hub or remove the whole 
 
 Account names and the dashboard layout live in the app's preferences. Tokens and keys live in the
 app's own Keychain services, except for Antigravity. Its CLI manages each sign-in in a private
-profile. OpenUsage never imports credentials from your other tools.
+profile. TokenCentral never imports credentials from your other tools.
 
 ## Sign in again
 

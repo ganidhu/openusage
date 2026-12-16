@@ -4,8 +4,8 @@ import { config } from "./config";
 // Tokens stay in sessionStorage so a new tab signs in fresh; nothing secret is ever stored here
 // because this is a public client.
 
-const TOKEN_KEY = "openusage.web.token";
-const STATE_KEY = "openusage.web.pkce";
+const TOKEN_KEY = "tokencentral.web.token";
+const STATE_KEY = "tokencentral.web.pkce";
 
 export type Session = { accessToken: string; scope: string };
 

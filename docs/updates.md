@@ -1,18 +1,18 @@
 # Updates
 
-OpenUsage updates itself with [Sparkle](https://sparkle-project.org). It verifies every update before
+TokenCentral updates itself with [Sparkle](https://sparkle-project.org). It verifies every update before
 installing it.
 
 - **Automatic checks.** About once an hour. A found update shows an **Update Available** banner at the
   top of the panel. **Customize** hides the banner until you finish editing without dismissing the
   update. Click **Install Update** to open the update window, which lists what's new in that
-  version. Closing the banner hides it and the menu bar's update dot. Until OpenUsage restarts, or you
+  version. Closing the banner hides it and the menu bar's update dot. Until TokenCentral restarts, or you
   answer the update in the window **Check for Updates…** opens, no automatic check runs. After a
   restart, the next check that finds the update shows the banner again.
 - **Manual check.** **Check for Updates…** in the dashboard's gear menu or in **Settings → General → Updates**.
 - **Turn it off.** **Settings → General → Updates → Check Automatically** stops the background checks.
   Manual checks still work.
-- OpenUsage shows a Dock icon while the update window is open, then hides it again.
+- TokenCentral shows a Dock icon while the update window is open, then hides it again.
 
 ## Beta updates
 
@@ -23,7 +23,7 @@ The menu bar beta [keeps its layout separate from 0.8.1](menu-bar.md#upgrading-f
 
 ## Where updates come from
 
-- Builds come from OpenUsage's GitHub releases. The appcast is
-  `https://robinebers.github.io/openusage/appcast.xml`.
-- Each download is notarized by Apple and signed by OpenUsage. The app refuses anything that doesn't match.
+- Builds come from TokenCentral's GitHub releases. The appcast is
+  `https://ganidhu.github.io/tokencentral/appcast.xml`.
+- Each download is notarized by Apple and signed by TokenCentral. The app refuses anything that doesn't match.
 - Only the official release build updates. Local developer builds don't.

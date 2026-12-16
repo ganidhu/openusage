@@ -1,8 +1,8 @@
-# OpenUsage Sync Backend
+# TokenCentral Sync Backend
 
-Keeps your OpenUsage readings in sync and readable on the web. Three parts:
+Keeps your TokenCentral readings in sync and readable on the web. Three parts:
 
-- `supabase/` — a Postgres schema and the `openusage-sync` edge function. The database grants the
+- `supabase/` — a Postgres schema and the `tokencentral-sync` edge function. The database grants the
   anon and authenticated roles nothing; the edge function verifies a GAK bearer token and serves
   only that user's own rows.
 - `web/` — the React dashboard. Sign in with your GAK account (OIDC authorization code + PKCE),
@@ -17,10 +17,10 @@ In a checkout of `ganidhu/GAK`:
 
 ```bash
 bun run app:register -- \
-  --app openusage \
-  --name "OpenUsage" \
-  --client gak_openusage_desktop_v1 \
-  --client-name "OpenUsage Desktop" \
+  --app tokencentral \
+  --name "TokenCentral" \
+  --client gak_tokencentral_desktop_v1 \
+  --client-name "TokenCentral Desktop" \
   --type desktop \
   --device-auth \
   --remote
@@ -40,10 +40,10 @@ Create a project (the free tier is fine), then in this directory:
 ```bash
 supabase link --project-ref YOUR-REF
 supabase db push                    # applies supabase/migrations/ (or paste the migration into the SQL editor)
-supabase functions deploy openusage-sync
+supabase functions deploy tokencentral-sync
 ```
 
-Put the deployed function URL into `Sources/OpenUsage/Sync/UsageSyncClient.swift`
+Put the deployed function URL into `Sources/TokenCentral/Sync/UsageSyncClient.swift`
 (`UsageSyncAuth.syncBaseURL`) and `web/src/config.ts` (or set `VITE_SYNC_BASE` at build time).
 
 ### 3. Deploy the web dashboard
@@ -54,7 +54,7 @@ Any static host works. Cloudflare Pages:
 cd web
 npm install
 npm run build
-wrangler pages deploy dist --project-name openusage
+wrangler pages deploy dist --project-name tokencentral
 ```
 
 Set these env vars at build time when they differ from the defaults in `src/config.ts`:

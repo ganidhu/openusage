@@ -53,7 +53,7 @@ def read_items(path):
 def release(tag):
     version = tag[1:] if tag.startswith("v") else tag
     channel = "beta" if "-" in version else None
-    return version, channel, f"/{tag}/OpenUsage-{version}.dmg"
+    return version, channel, f"/{tag}/TokenCentral-{version}.dmg"
 
 
 def build_failures(build, version, channel, others):
