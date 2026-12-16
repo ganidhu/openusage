@@ -410,7 +410,9 @@ export function ComposedChart({
         ref={containerRef}
         style={{
           ...(aspectRatio ? { aspectRatio } : undefined),
-          touchAction: "none",
+          // pan-y: vertical swipes scroll the page even when they start over a
+          // card's chart; horizontal drags still drive the crosshair.
+          touchAction: "pan-y",
           ...style,
         }}
       >
