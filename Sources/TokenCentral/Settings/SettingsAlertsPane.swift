@@ -57,6 +57,7 @@ struct SettingsAlertsPane: View {
                     Toggle(String(localized: "\(title) in Priority"), isOn: priority ?? .constant(true))
                         .disabled(priority == nil)
                         .labelsHidden()
+                        .toggleStyle(.checkbox)
                     Text("Priority")
                         .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(TokenCentralSettingsTheme.tertiaryText)
@@ -64,6 +65,7 @@ struct SettingsAlertsPane: View {
                 VStack(spacing: 2) {
                     Toggle(String(localized: "Notify About \(title)"), isOn: notify)
                         .labelsHidden()
+                        .toggleStyle(.checkbox)
                         .onChange(of: notify.wrappedValue) { _, enabled in
                             if enabled { checkNotificationPermission() }
                         }

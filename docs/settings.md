@@ -73,11 +73,11 @@ them at least five percentage points apart.
 
 ## Alerts
 
-Each alert has two separate switches. **Priority** lists the limit in Priority.
-**Notify** sends a notification, even with its Priority switch off.
+Each alert has two separate tick-boxes. **Priority** lists the limit in Priority.
+**Notify** sends a notification, even with its Priority box unticked.
 
 - **Warning** and **Critical.** A limit drops to its threshold or less left. Priority always lists
-  it, so that switch stays on.
+  it, so that box stays ticked.
 - **Burning Fast.** A limit would run out before it resets at your current pace, however much it
   has left. Priority lists it under Running Out. After it notifies
   you, it waits until the limit's pace eases to 90% of the limit before it can notify again.
