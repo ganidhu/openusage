@@ -52,6 +52,51 @@ function AccountCard({ account, history }: { account: Account; history: UsageDay
   );
 }
 
+function kpiFmt(value: number, money: boolean): string {
+  if (money) return `$${value.toFixed(2)}`;
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1000) return `${Math.round(value / 1000)}k`;
+  return String(Math.round(value));
+}
+
+// The header band: cross-account totals at a glance — the spend ring beside KPI tiles —
+// so the page leads with the numbers instead of dropping straight into sections.
+function Overview({ accounts, history, deviceCount }: { accounts: Account[]; history: UsageDayRow[]; deviceCount: number }) {
+  const cutoffDate = new Date(Date.now() - 29 * 86_400_000);
+  const cutoff = `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth() + 1).padStart(2, "0")}-${String(cutoffDate.getDate()).padStart(2, "0")}`;
+  let spend = 0;
+  let tokens = 0;
+  let requests = 0;
+  for (const row of history) {
+    if (row.day < cutoff) continue;
+    spend += row.totals.spend ?? 0;
+    tokens += row.totals.tokens ?? 0;
+    requests += row.totals.requests ?? 0;
+  }
+  const tiles: { label: string; value: string }[] = [];
+  if (spend > 0) tiles.push({ label: "spend · 30 days", value: kpiFmt(spend, true) });
+  if (tokens > 0) tiles.push({ label: "tokens · 30 days", value: kpiFmt(tokens, false) });
+  if (requests > 0) tiles.push({ label: "requests · 30 days", value: kpiFmt(requests, false) });
+  tiles.push({ label: accounts.length === 1 ? "account" : "accounts", value: String(accounts.length) });
+  if (deviceCount > 1) tiles.push({ label: "devices", value: String(deviceCount) });
+
+  return (
+    <section className="overview">
+      <div className="overview-ring">
+        <SpendShare accounts={accounts} history={history} />
+      </div>
+      <div className="overview-kpis">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="kpi">
+            <div className="kpi-value">{tile.value}</div>
+            <div className="kpi-label">{tile.label}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const demoMode = new URLSearchParams(window.location.search).has("demo");
 
 export default function App() {
@@ -168,8 +213,8 @@ export default function App() {
       </header>
       <main>
         {error && <div className="error-banner">{error}</div>}
+        <Overview accounts={accounts} history={history} deviceCount={devices.length} />
         <ResetTimeline accounts={accounts} />
-        <SpendShare accounts={accounts} history={history} />
         {accounts.length === 0 && !error && (
           <div className="empty-state">
             Nothing here yet.
