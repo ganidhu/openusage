@@ -40,7 +40,7 @@ export function HistoryChart({ rows, measure }: { rows: UsageDayRow[]; measure?:
 
   return (
     <div className="history-chart">
-      <ComposedChart data={data} xDataKey="date" aspectRatio="" margin={{ top: 8, right: 2, bottom: 24, left: 2 }} style={{ width: "100%", height: 120 }}>
+      <ComposedChart data={data} xDataKey="date" aspectRatio="" margin={{ top: 8, right: 2, bottom: 32, left: 2 }} style={{ width: "100%", height: 170 }}>
         <Grid numTicksRows={3} vertical={false} />
         <SeriesBar dataKey="value" radius={2} fill="var(--accent)" />
         <XAxis numTicks={4} />
