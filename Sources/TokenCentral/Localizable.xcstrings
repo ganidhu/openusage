@@ -4097,16 +4097,6 @@
         }
       }
     },
-    "TokenCentral %@": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TokenCentral %@"
-          }
-        }
-      }
-    },
     "TokenCentral %@ is ready to download.": {
       "localizations": {
         "zh-Hans": {
