@@ -172,9 +172,8 @@ opens the update window, and ✕ hides the card until the next check. See
 
 ## Footer
 
-- **TokenCentral** and the version, like `TokenCentral 0.8.0`, sit over **Next update in …**, which counts
-  down to the next refresh. Click it or press **⌘R** to refresh now. A dev build shows its commit,
-  like `dev (abc1234)`.
+- **Next update in …** counts down to the next refresh. Click it or press **⌘R** to refresh now. A dev
+  build shows its commit, like `dev (abc1234)`. The version lives in Settings → About.
 - On Priority, a button copies the tab as a PNG, leaving emails out the same way.
 - **Customize** appears only on All Usage. Use it to choose and reorder [menu bar readings](menu-bar.md).
 - The gear menu has **Accounts**, **Settings**, **Check for Updates…**, **Report an Issue…**,

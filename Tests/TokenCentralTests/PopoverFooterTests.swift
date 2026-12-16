@@ -5,8 +5,9 @@ import XCTest
 
 @MainActor
 final class PopoverFooterTests: QuietWindowTestCase {
-    /// As in 0.7, the footer's left side reads on two lines: the app and its version, then the refresh countdown.
-    func testTheVersionSitsOverTheNextUpdate() async throws {
+    /// The footer's left side is live controls only: the version moved to Settings → About, so the
+    /// refresh countdown is the one line left and no version text renders.
+    func testTheFooterShowsTheCountdownButNotTheVersion() async throws {
         useAccessibilityTree()
         let defaults = isolatedDefaults()
         let store = AccountStore(defaults: defaults, vault: InMemoryCredentialVault())
@@ -17,19 +18,13 @@ final class PopoverFooterTests: QuietWindowTestCase {
             .tokenCentralEnvironment(container, updater: UpdaterController())
         let (window, host) = show(footer)
         defer { window.close() }
-        func labelled(in view: NSView) -> [(text: String, frame: NSRect)] {
+        func labelled(in view: NSView) -> [String] {
             accessibilityNodes(in: view).compactMap { node in
-                let text = node.value(forKey: "accessibilityValue") as? String ?? node.value(forKey: "accessibilityLabel") as? String
-                let frame = (node.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue
-                return text.flatMap { text in frame.map { (text, $0) } }
+                node.value(forKey: "accessibilityValue") as? String ?? node.value(forKey: "accessibilityLabel") as? String
             }
         }
         let versionText = "TokenCentral \(AppInfo.version)"
-        func frame(_ match: (String) -> Bool) -> NSRect? { labelled(in: host).first { match($0.text) }?.frame }
-        try await waitUntil { frame { $0 == versionText } != nil && frame { $0.hasPrefix("Next update in") } != nil }
-        let version = try XCTUnwrap(frame { $0 == versionText })
-        let nextUpdate = try XCTUnwrap(frame { $0.hasPrefix("Next update in") })
-        XCTAssertGreaterThanOrEqual(version.minY, nextUpdate.maxY - 1, "the version is the first line, above the countdown")
-        XCTAssertEqual(version.minX, nextUpdate.minX, accuracy: 1, "both lines start at the same edge")
+        try await waitUntil { labelled(in: host).contains { $0.hasPrefix("Next update in") } }
+        XCTAssertFalse(labelled(in: host).contains(versionText), "the version moved to Settings → About")
     }
 }
