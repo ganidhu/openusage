@@ -3,11 +3,11 @@
 @custom-variant dark (&:is(.dark *));
 :root {
   color-scheme: dark;
-  --bg: #0d0e12;
-  --panel: #16181f;
-  --panel-border: #262a35;
+  --bg: #0c0c0d;
+  --panel: #151517;
+  --panel-border: #262628;
   --text: #eceef4;
-  --text-dim: #9aa0b0;
+  --text-dim: #9c9c9f;
   --accent: #4f8cff;
   --green: #34c759;
   --yellow: #ffd60a;
@@ -84,13 +84,13 @@ header .subtitle { color: var(--text-dim); font-size: 12.5px; margin-left: 10px;
 button {
   font: inherit;
   color: var(--text);
-  background: #22252f;
+  background: #232326;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
   padding: 7px 14px;
   cursor: pointer;
 }
-button:hover { background: #2b2f3c; }
+button:hover { background: #2d2d30; }
 button.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
 button.primary:hover { filter: brightness(1.1); }
 
@@ -151,7 +151,7 @@ main { padding: 28px 32px 64px; max-width: 1080px; margin: 0 auto; }
 .bar {
   height: 5px;
   border-radius: 3px;
-  background: #262a35;
+  background: #262628;
   overflow: hidden;
 }
 .bar .fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
