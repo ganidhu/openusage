@@ -298,10 +298,7 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func openSettings() {
-        container.popover.screen = .settings
-        if !panel.isVisible {
-            showPanel()
-        }
+        SettingsWindowController.presentSettings()
     }
 
     func togglePopover() {

@@ -177,6 +177,6 @@ opens the update window, and ✕ hides the card until the next check. See
 | Space | Open the details for a focused usage-history figure or Limit Resets count |
 | ⌘Z | Undo the last layout change |
 | ⌘R | Refresh now (skips the cache) |
-| ⌘, | Open or close Settings |
+| ⌘, | Open Settings |
 
 A global shortcut, recorded in Settings, toggles the panel from anywhere.

@@ -1,9 +1,6 @@
 import SwiftUI
 
 struct DashboardView: View {
-    /// Settings is expensive to mount because each menu picker creates an `NSPopUpButton`. Keep its
-    /// view tree alive until the panel closes so later screen switches don't rebuild those controls.
-    @State private var hasVisitedSettings = false
     @Environment(AppContainer.self) private var container
     @Environment(LayoutStore.self) private var layout
     @Environment(PopoverState.self) private var popover
@@ -60,7 +57,7 @@ struct DashboardView: View {
                         guard popover.screen == .dashboard, !popover.isCustomizingMenuBar else { return popover.back() }
                         popover.toggle(.accounts)
                     case .settings:
-                        popover.toggle(.settings)
+                        SettingsWindowController.presentSettings()
                     case .undo:
                         if layout.canUndo { withAnimation(Motion.spring) { _ = layout.undo() } }
                     }
@@ -85,7 +82,6 @@ struct DashboardView: View {
             // screen.
             .onChange(of: popover.screen) { _, screen in
                 reorderLift = nil
-                if screen == .settings { hasVisitedSettings = true }
                 if screen == .accounts { Task { await container.hubs.syncDue(maxAge: 60) } }
             }
             .onChange(of: popover.isCustomizingMenuBar) { reorderLift = nil }
@@ -170,7 +166,6 @@ struct DashboardView: View {
         container.renaming.commit()
         popover.reset()
         // A mounted grouped Form leaks a SwiftUI observation on every refresh: https://github.com/robinebers/openusage/issues/1745
-        hasVisitedSettings = false
         settledSlideID = popover.screenSlideID
         reorderLift = nil
         animatedHeight = 0
@@ -192,46 +187,16 @@ struct DashboardView: View {
     private var modeBody: some View {
         let pages = slidePages
         let pagerOffset = slideOffset(pages)
-        let keepSettings = isSettingsKeptAlive
-        // Settings rides its pager slot during a slide and parks off screen otherwise.
-        let settingsOffset = pages.firstIndex(of: .settings).map { CGFloat($0) * PanelMetrics.width + pagerOffset }
-            ?? PanelMetrics.width * 2
-        return ZStack(alignment: .topLeading) {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(pages, id: \.self) { screen in
-                    pagerPage(screen, settingsKeptAlive: keepSettings)
-                        .frame(width: PanelMetrics.width)
-                        .frame(maxHeight: .infinity, alignment: .top)
-                }
-            }
-            .frame(width: PanelMetrics.width, alignment: .leading)
-            .offset(x: pagerOffset)
-
-            if keepSettings {
-                screenView(.settings, includeChrome: pages.contains(.settings))
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(pages, id: \.self) { screen in
+                screenView(screen)
                     .frame(width: PanelMetrics.width)
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .offset(x: settingsOffset)
-                    .allowsHitTesting(popover.screen == .settings)
-                    .accessibilityHidden(popover.screen != .settings)
             }
         }
         .frame(width: PanelMetrics.width, alignment: .leading)
+        .offset(x: pagerOffset)
         .animation(nil, value: popover.screenSlideID)
-    }
-
-    private var isSettingsKeptAlive: Bool {
-        hasVisitedSettings || popover.screen == .settings
-    }
-
-    @ViewBuilder
-    private func pagerPage(_ screen: PopoverScreen, settingsKeptAlive: Bool) -> some View {
-        if screen == .settings && settingsKeptAlive {
-            Color.clear
-                .allowsHitTesting(false)
-        } else {
-            screenView(screen)
-        }
     }
 
     private var isSliding: Bool {
@@ -292,8 +257,6 @@ struct DashboardView: View {
             DashboardContentView(reorderLift: $reorderLift, scrollPosition: $dashboardScrollPosition)
         case .accounts:
             AccountsView(reorderLift: $reorderLift, pageAnimation: pageAnimation)
-        case .settings:
-            SettingsScreen()
         }
     }
 }

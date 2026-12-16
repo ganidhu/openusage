@@ -24,8 +24,8 @@ final class UpdateControlsTests: QuietWindowTestCase {
     func testSettingsShowsTheUpdatesSectionAndDisablesItInADevBuild() async throws {
         for active in [false, true] {
             let switches = try await settingsSwitches(updaterActive: active)
-            XCTAssertEqual(switches.count, 3, "Launch at Login, Check Automatically and Beta Updates (active: \(active))")
-            XCTAssertEqual(switches.dropFirst().map(\.isEnabled), [active, active], "the update switches follow isActive")
+            XCTAssertEqual(switches.map(\.0), ["Launch at Login", "Check Automatically", "Beta Updates"], "active: \(active)")
+            XCTAssertEqual(switches.dropFirst().map(\.1), [active, active], "the update switches follow isActive")
         }
     }
 
@@ -67,26 +67,25 @@ final class UpdateControlsTests: QuietWindowTestCase {
         return try XCTUnwrap(items, "the Options button didn't open its menu")
     }
 
-    /// The General tab's switches, in order.
-    private func settingsSwitches(updaterActive: Bool) async throws -> [NSControl] {
+    /// The General pane's toggles as (label, enabled), in order.
+    private func settingsSwitches(updaterActive: Bool) async throws -> [(String, Bool)] {
+        useAccessibilityTree()
         let container = makeContainer()
         let updater = UpdaterController()
         updater.isActive = updaterActive
-        container.popover.screen = .settings
-        let settings = SettingsScreen()
+        let settings = SettingsGeneralPane()
             .tokenCentralEnvironment(container, updater: updater)
-        let (window, host) = show(settings, size: CGSize(width: PanelMetrics.width, height: 500))
+        let (window, host) = show(settings, size: CGSize(width: PanelMetrics.width, height: 700))
         defer { window.close() }
-        func controls(in view: NSView) -> [NSControl] {
-            [view as? NSControl].compactMap { $0 } + view.subviews.flatMap(controls)
+        func toggles() -> [(String, Bool)] {
+            accessibilityNodes(in: host).compactMap { node in
+                guard node.value(forKey: "accessibilityRole") as? String == NSAccessibility.Role.checkBox.rawValue,
+                      let label = node.value(forKey: "accessibilityLabel") as? String else { return nil }
+                return (label, (node.value(forKey: "accessibilityEnabled") as? Bool) ?? false)
+            }
         }
-        try await waitUntil {
-            host.layoutSubtreeIfNeeded()
-            return controls(in: host).contains { $0 is NSSwitch }
-        }
-        try await Task.sleep(for: .milliseconds(200))
-        host.layoutSubtreeIfNeeded()
-        return controls(in: host).filter { $0 is NSSwitch }
+        try await waitUntil { toggles().count >= 3 }
+        return toggles()
     }
 
     private func dashboardHeight(availableUpdate: String?) async throws -> CGFloat {

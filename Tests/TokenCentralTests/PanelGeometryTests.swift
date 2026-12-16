@@ -56,9 +56,9 @@ final class PanelGeometryTests: XCTestCase {
 
     func testOtherScreensIgnoreTheTab() {
         var heights: [PanelPage: CGFloat] = [:]
-        heights[PanelPage(.settings, tab: .priority)] = 500
+        heights[PanelPage(.accounts, tab: .priority)] = 500
 
-        XCTAssertEqual(heights[PanelPage(.settings, tab: .allUsage)], 500)
+        XCTAssertEqual(heights[PanelPage(.accounts, tab: .allUsage)], 500)
     }
 
     func testAttachedSheetRaisesThePanelUntilItEnds() {

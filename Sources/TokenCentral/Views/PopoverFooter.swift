@@ -115,7 +115,7 @@ struct PopoverFooter: View {
             }
             .keyboardShortcut(.return, modifiers: [])
 
-            Button { popover.toggle(.settings) } label: {
+            Button { SettingsWindowController.presentSettings() } label: {
                 Label("Settings", systemImage: "gearshape")
             }
             .keyboardShortcut(",")

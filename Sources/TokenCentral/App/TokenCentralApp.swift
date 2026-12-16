@@ -36,6 +36,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             AppearanceSetting.applyCurrent()
             self.container = container
             container.startRefreshing()
+            SettingsWindowController.configure(container: container, updater: updater)
             statusItemController = StatusItemController(container: container, updater: updater)
             return
         }
@@ -46,6 +47,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         self.container = container
         container.startRefreshing()
         Task { await APIKeyV1Files.importOnce(into: container.accounts) }
+        SettingsWindowController.configure(container: container, updater: updater)
         statusItemController = StatusItemController(container: container, updater: updater)
         let launchDurationMS = Int((ProcessInfo.processInfo.systemUptime - processStartedAt) * 1_000)
         AppLog.info(.lifecycle, "launch to status item ready: \(launchDurationMS) ms")

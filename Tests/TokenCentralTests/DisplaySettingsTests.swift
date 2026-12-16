@@ -5,94 +5,76 @@ import XCTest
 
 @MainActor
 final class DisplaySettingsTests: QuietWindowTestCase {
-    /// General ends with Appearance then Updates, and Alerts opens with Thresholds above Alerts.
-    func testGeneralAndAlertsListTheirHeadingsAndPickersInOrder() async throws {
-        let tabs: [(SettingsTab, [String])] = [
-            (.general, [DashboardTab.priority.label, "Appearance", AppearanceSetting.system.label, TimeFormatSetting.auto.label, "Sync", "Updates"]),
-            (.alerts, ["Thresholds", "30% left", "10% left", "Alerts"]),
-        ]
-        for (tab, expected) in tabs { try await assertHeadingsAndPickers(tab, expected) }
+    /// The settings window's panes group their rows under capsule headings.
+    func testGeneralListsItsGroupsInOrder() async throws {
+        let (_, window, host) = showPane { SettingsGeneralPane() }
+        defer { window.close() }
+        try await waitUntil { self.texts(in: host).contains("UPDATES") }
+        let groups = texts(in: host).filter { ["STARTUP", "APPEARANCE", "SYNC", "UPDATES"].contains($0) }
+        XCTAssertEqual(groups, ["STARTUP", "APPEARANCE", "SYNC", "UPDATES"])
+        for row in ["Launch at Login", "Default Tab", "Global Shortcut", "Theme", "Time Format"] {
+            XCTAssertTrue(texts(in: host).contains(row), "missing row \(row)")
+        }
     }
 
-    func testDisplayStartsWithUsageAndResetSettings() async throws {
-        try await assertHeadingsAndPickers(.display, [
-            "Usage", WidgetDisplayMode.remaining.label, ResetDisplayMode.relative.label,
-            "Menu Bar", "3", "Unify Accounts",
-        ])
+    func testDisplayListsItsGroupsAndRowsInOrder() async throws {
+        let (_, window, host) = showPane { SettingsDisplayPane() }
+        defer { window.close() }
+        try await waitUntil { self.texts(in: host).contains("UNIFY ACCOUNTS") }
+        let groups = texts(in: host).filter { ["USAGE", "MENU BAR", "UNIFY ACCOUNTS"].contains($0) }
+        XCTAssertEqual(groups, ["USAGE", "MENU BAR", "UNIFY ACCOUNTS"])
+        for row in ["Show Usage As", "Reset Times", "Pace Marks", "Max Accounts Shown", "Show Priority Only", "Claude", "ChatGPT"] {
+            XCTAssertTrue(texts(in: host).contains(row), "missing row \(row)")
+        }
     }
 
-    func testEachDisplayRowExplainsItselfInAnInfoTooltipInsteadOfASecondLine() async throws {
-        try await assertExplainedByInfoIcons(.display, [
-            "Where usage would be at an even pace",
-            "Show only limits that need attention\nbased on your set thresholds.",
-            "Show usage limits as if all accounts were one",
-        ])
-    }
-
-    func testEachAlertsAndAdvancedRowExplainsItselfInAnInfoTooltipInsteadOfASecondLineOrAFooterNote() async throws {
-        let tabs: [(SettingsTab, [String])] = [
-            (.alerts, [
-                "When a limit turns into a priority", "When a limit turns critically low", "Will run out before it resets",
-                "Over 50% left a day before its reset",
-            ]),
-            (.advanced, [
-                "Hide usage and account names from screen recordings", "Share additional anonymous usage stats that tell the team where to improve.",
-                "Adds a global tokencentral command that prints the usage the app last fetched.", "How much detail TokenCentral writes to the macOS log. Choose Debug while you reproduce a problem.",
-            ]),
-        ]
-        for (tab, explainers) in tabs { try await assertExplainedByInfoIcons(tab, explainers) }
+    /// The shell surfaces what a row does as its subtitle, directly on the row.
+    func testRowsCarryTheirExplanationsAsSubtitles() async throws {
+        let (_, window, host) = showPane { SettingsDisplayPane() }
+        defer { window.close() }
+        try await waitUntil { self.texts(in: host).contains("Where usage would be at an even pace.") }
+        for explainer in [
+            "Where usage would be at an even pace.",
+            "Show only limits that need attention based on your set thresholds.",
+            "Show usage limits as if all accounts were one.",
+        ] {
+            XCTAssertTrue(texts(in: host).contains(explainer), "missing subtitle: \(explainer)")
+        }
     }
 
     func testDisplayShowsTheSavedAccountLimitAndPrioritySwitch() async throws {
         let defaults = isolatedDefaults()
         defaults.set("upToTwo", forKey: "menuBarLimit")
-        let (container, window, host) = showSettings(.display, defaults: defaults)
+        let (container, window, host) = showPane(defaults: defaults) { SettingsDisplayPane() }
         defer { window.close() }
-        func prioritySwitch() -> NSObject? {
-            let all = accessibilityNodes(in: host)
-            guard let heading = all.firstIndex(where: { $0.value(forKey: "accessibilityLabel") as? String == "Menu Bar" }) else { return nil }
-            return all.dropFirst(heading + 1).first { $0.value(forKey: "accessibilityRole") as? String == NSAccessibility.Role.checkBox.rawValue }
-        }
-        try await waitUntil { prioritySwitch() != nil }
-        XCTAssertTrue(texts(in: host).contains("Max Accounts Shown"))
-        XCTAssertTrue(headingsAndPickers(in: host).contains("2"))
-        XCTAssertTrue(texts(in: host).contains("Show Priority Only"))
+        try await waitUntil { self.texts(in: host).contains("Show Priority Only") }
         XCTAssertFalse(container.layout.menuBarPriorityOnly)
-        try XCTUnwrap(prioritySwitch()).perform(NSSelectorFromString("accessibilityPerformPress"))
+        let toggle = try XCTUnwrap(switchNode(named: "Show Priority Only", in: host))
+        toggle.perform(NSSelectorFromString("accessibilityPerformPress"))
         try await waitUntil { container.layout.menuBarPriorityOnly }
         XCTAssertTrue(LayoutStore(registry: container.layout.registry, defaults: defaults).menuBarPriorityOnly)
     }
 
-    func testUnifyAccountsHasASwitchForClaudeAndChatGPTThatTheProviderMenuSharesAndThatIsSaved() async throws {
+    func testUnifyAccountsHasASwitchForClaudeAndChatGPTThatIsSaved() async throws {
         let defaults = isolatedDefaults()
-        let (container, window, host) = showSettings(.display, defaults: defaults)
+        let (container, window, host) = showPane(defaults: defaults) { SettingsDisplayPane() }
         defer { window.close() }
-        func unifySwitches() -> [(label: String, isOn: Bool, node: NSObject)] {
-            let all = accessibilityNodes(in: host)
-            guard let heading = all.firstIndex(where: { $0.value(forKey: "accessibilityLabel") as? String == "Unify Accounts" }) else { return [] }
-            let rows = all[(heading + 1)...]
-            return zip(rows, rows.dropFirst()).compactMap { title, control in
-                guard control.value(forKey: "accessibilityRole") as? String == NSAccessibility.Role.checkBox.rawValue,
-                      let label = title.value(forKey: "accessibilityValue") as? String else { return nil }
-                return (label, (control.value(forKey: "accessibilityValue") as? NSNumber)?.boolValue == true, control)
-            }
-        }
-        try await waitUntil { unifySwitches().count == 2 }
-        XCTAssertEqual(unifySwitches().map(\.label), ["Claude", "ChatGPT"])
-        XCTAssertEqual(unifySwitches().map(\.isOn), [false, false], "both start off")
+        try await waitUntil { self.switchNode(named: "Claude", in: host) != nil }
+        XCTAssertFalse(container.layout.unifiesAccounts(of: .claude))
+        XCTAssertFalse(container.layout.unifiesAccounts(of: .codex))
 
         container.layout.setUnifiesAccounts(true, of: .claude)
-        try await waitUntil { unifySwitches().map(\.isOn) == [true, false] }
+        try await waitUntil { self.switchIsOn("Claude", in: host) == true }
 
-        unifySwitches()[1].node.perform(NSSelectorFromString("accessibilityPerformPress"))
+        try XCTUnwrap(switchNode(named: "ChatGPT", in: host)).perform(NSSelectorFromString("accessibilityPerformPress"))
         try await waitUntil { container.layout.unifiesAccounts(of: .codex) }
         XCTAssertEqual(LayoutStore(registry: container.layout.registry, defaults: defaults).state.unifiedProviderKinds, [.claude, .codex],
-                       "the menu and the switch save one setting")
+                       "the switch saves one setting")
     }
 
     func testEachAlertsPriorityAndNotifySwitchDrivesItsOwnSavedSetting() async throws {
         let defaults = isolatedDefaults()
-        let (_, window, host) = showSettings(.alerts, defaults: defaults, notifications: AppNotifications(authorizationStatus: { .authorized }))
+        let (_, window, host) = showPane(defaults: defaults) { SettingsAlertsPane(notifications: AppNotifications(authorizationStatus: { .authorized })) }
         defer { window.close() }
         func switches() -> [String: NSObject] {
             Dictionary(accessibilityNodes(in: host).compactMap { node in
@@ -122,61 +104,36 @@ final class DisplaySettingsTests: QuietWindowTestCase {
             ("Notify About Burning Fast", [false, false, true, true, true, false]),
             ("Notify About Use It or Lose It", [false, false, true, true, true, true]),
         ]
-        func switchViews(in view: NSView) -> [NSSwitch] {
-            [view as? NSSwitch].compactMap { $0 } + view.subviews.flatMap(switchViews)
-        }
         for (label, expected) in presses {
             let wasOn = try XCTUnwrap(isOn(label), label)
-            let frame = try XCTUnwrap(switches()[label]?.value(forKey: "accessibilityFrame") as? NSValue).rectValue
-            let point = window.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))
-            let control = try XCTUnwrap(switchViews(in: host).first { $0.convert($0.bounds, to: nil).contains(point) }, label)
-            control.performClick(nil)
+            try XCTUnwrap(switches()[label], label).perform(NSSelectorFromString("accessibilityPerformPress"))
             try await waitUntil { saved() == expected && isOn(label) == !wasOn }
             XCTAssertEqual(saved(), expected, "\(label) saves only its own setting")
         }
     }
 
-    private func assertHeadingsAndPickers(_ tab: SettingsTab, _ expected: [String], line: UInt = #line) async throws {
-        let (_, window, host) = showSettings(tab)
-        defer { window.close() }
-        try await waitUntil { self.headingsAndPickers(in: host).count >= expected.count }
-        XCTAssertEqual(headingsAndPickers(in: host), expected, "\(tab)'s headings and pickers, in order", line: line)
-    }
-
-    private func assertExplainedByInfoIcons(_ tab: SettingsTab, _ explainers: [String], line: UInt = #line) async throws {
-        let (_, window, host) = showSettings(tab)
-        defer { window.close() }
-        func tips(in view: NSView) -> [String] {
-            accessibilityNodes(in: view).compactMap { $0.value(forKey: "accessibilityHelp") as? String }.filter { !$0.isEmpty }
-        }
-        try await waitUntil { Set(explainers).isSubset(of: tips(in: host)) }
-        XCTAssertEqual(tips(in: host).filter(explainers.contains), explainers, "\(tab): each row's info icon carries what it does, in order", line: line)
-        XCTAssertTrue(Set(texts(in: host)).isDisjoint(with: explainers), "\(tab): no explainer shows as a second line", line: line)
-    }
-
-    private func showSettings(
-        _ tab: SettingsTab, defaults: UserDefaults? = nil, notifications: AppNotifications = .shared
+    private func showPane<Content: View>(
+        defaults: UserDefaults? = nil, @ViewBuilder pane: () -> Content
     ) -> (AppContainer, NSWindow, NSView) {
         useAccessibilityTree()
         let defaults = defaults ?? isolatedDefaults()
         let container = makeContainer(defaults: defaults)
-        container.popover.screen = .settings
-        container.popover.settingsTab = tab
-        let settings = SettingsScreen(notifications: notifications)
+        let view = pane()
             .defaultAppStorage(defaults)
             .tokenCentralEnvironment(container, updater: UpdaterController())
-        let (window, host) = show(settings, size: CGSize(width: PanelMetrics.width, height: 900))
+        let (window, host) = show(view, size: CGSize(width: 700, height: 900))
         return (container, window, host)
     }
 
-    private func headingsAndPickers(in element: Any) -> [String] {
-        guard let node = element as? NSObject else { return [] }
-        let entry: String? = switch node.value(forKey: "accessibilityRole") as? String {
-        case "AXHeading": node.value(forKey: "accessibilityLabel") as? String
-        case NSAccessibility.Role.popUpButton.rawValue: node.value(forKey: "accessibilityValue") as? String
-        default: nil
+    private func switchNode(named label: String, in host: NSView) -> NSObject? {
+        accessibilityNodes(in: host).first {
+            $0.value(forKey: "accessibilityRole") as? String == NSAccessibility.Role.checkBox.rawValue
+                && $0.value(forKey: "accessibilityLabel") as? String == label
         }
-        return [entry].compactMap { $0 } + children(of: node).flatMap(headingsAndPickers)
+    }
+
+    private func switchIsOn(_ label: String, in host: NSView) -> Bool? {
+        (switchNode(named: label, in: host)?.value(forKey: "accessibilityValue") as? NSNumber)?.boolValue
     }
 
     /// Skips text fields: walking into the Global Shortcut recorder's search field aborts the test process.

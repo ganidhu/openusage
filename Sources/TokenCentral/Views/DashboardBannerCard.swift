@@ -24,8 +24,8 @@ struct DisplaySettingsBannerCard: View {
             title: Text("More Display Options"),
             message: Text("Change how usage appears in the menu bar."),
             action: Button("Open Settings") {
-                popover.settingsTab = .display
-                popover.toggle(.settings)
+                popover.isCustomizingMenuBar = false
+                SettingsWindowController.presentSettings(section: .display)
             }
         )
     }
