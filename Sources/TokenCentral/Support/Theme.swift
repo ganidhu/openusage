@@ -47,6 +47,16 @@ enum Theme {
     static var cardShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
     }
+
+    /// Buttons and the glider echo the card corner radius, so every control reads as one family.
+    static var controlShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
+    }
+
+    /// The glider's thumb sits inside the track's 2pt padding, so its radius steps down to stay concentric.
+    static var controlInnerShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cardCornerRadius - 2, style: .continuous)
+    }
 }
 
 extension View {

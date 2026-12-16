@@ -72,8 +72,8 @@ struct PopoverFooter: View {
             Image(systemName: "doc.on.doc")
                 .font(.system(size: 12, weight: .semibold))
                 .frame(width: 26, height: 26)
-                .background(Theme.controlFill, in: Circle())
-                .contentShape(Circle())
+                .background(Theme.controlFill, in: Theme.controlShape)
+                .contentShape(Theme.controlShape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Copy Priority Screenshot")
@@ -94,8 +94,8 @@ struct PopoverFooter: View {
             .font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 10)
             .frame(height: 26)
-            .background(editing ? Color.accentColor : Theme.controlFill, in: Capsule())
-            .contentShape(Capsule())
+            .background(editing ? Color.accentColor : Theme.controlFill, in: Theme.controlShape)
+            .contentShape(Theme.controlShape)
             .animation(Motion.modeSwitch, value: editing)
         }
         .buttonStyle(.plain)
@@ -144,8 +144,8 @@ struct PopoverFooter: View {
             Image(systemName: "gearshape")
                 .font(.system(size: 13, weight: .semibold))
                 .frame(width: 26, height: 26)
-                .background(Theme.controlFill, in: Circle())
-                .contentShape(Circle())
+                .background(Theme.controlFill, in: Theme.controlShape)
+                .contentShape(Theme.controlShape)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -164,8 +164,8 @@ struct PopoverFooter: View {
         .foregroundStyle(Theme.positive)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(.separator, lineWidth: 0.5))
+        .background(.regularMaterial, in: Theme.controlShape)
+        .overlay(Theme.controlShape.strokeBorder(.separator, lineWidth: 0.5))
         .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
     }
 

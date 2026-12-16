@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A row of choices on a capsule track, with a white thumb that slides to the chosen one.
-struct CapsuleSegments<Value: Hashable>: View {
+/// A row of choices on a rounded track, with a thumb that slides to the chosen one.
+struct GliderSegments<Value: Hashable>: View {
     let options: [(value: Value, label: String)]
     @Binding var selection: Value
     var height: CGFloat = 28
@@ -19,7 +19,7 @@ struct CapsuleSegments<Value: Hashable>: View {
         }
         .padding(2)
         .frame(height: height)
-        .background(Theme.controlFill, in: Capsule())
+        .background(Theme.controlFill, in: Theme.controlShape)
         .animation(reduceAnimations || selectsOnPress ? nil : Motion.navigation, value: selection)
     }
 
@@ -35,14 +35,14 @@ struct CapsuleSegments<Value: Hashable>: View {
                 .frame(maxWidth: segmentWidth == nil ? .infinity : nil, maxHeight: .infinity)
                 .background {
                     if isSelected {
-                        Capsule()
+                        Theme.controlInnerShape
                             .fill(Theme.segmentThumb)
                             .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
-                            .overlay { Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5) }
+                            .overlay { Theme.controlInnerShape.strokeBorder(Theme.hairline, lineWidth: 0.5) }
                             .matchedGeometryEffect(id: "thumb", in: thumb)
                     }
                 }
-                .contentShape(Capsule())
+                .contentShape(Theme.controlInnerShape)
         }
         .buttonStyle(.plain)
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in
