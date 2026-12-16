@@ -30,6 +30,10 @@ struct SettingsDisplayPane: View {
             }
 
             SettingsGroup("Menu Bar") {
+                SettingsRow(icon: "menubar.rectangle", title: "Style", subtitle: "Accounts shows badged columns; Classic and Bars bring back the original strip.") {
+                    TokenCentralMenuPicker(options: MenuBarStyle.allCases, selection: $dataStore.menuBarStyle) { $0.label }
+                }
+                SettingsDivider()
                 SettingsRow(icon: "menubar.rectangle", title: "Max Accounts Shown") {
                     TokenCentralMenuPicker(options: MenuBarLimit.allCases, selection: $layout.menuBarLimit) { $0.label }
                 }

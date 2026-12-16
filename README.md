@@ -55,7 +55,8 @@ files, or logs. See [Accounts](docs/accounts.md). Coming from 0.7.x? See
   your limits anywhere. Off by default; the app never sends usage anywhere you didn't sign in to.
 - **Menu bar.** Show up to three accounts by default. The [starting readings](docs/menu-bar.md#what-appears)
   follow your plan. For example, a Claude account with only Weekly shows Weekly on its own.
-  Change **Max Accounts Shown** or **Show Priority Only** in [Settings → Display](docs/settings.md#menu-bar).
+  Change the style (badged columns, the classic strip, or progress bars), **Max Accounts Shown**,
+  or **Show Priority Only** in [Settings → Display](docs/settings.md#menu-bar).
   Uncheck every reading in **Customize** for just the app icon.
 - **Priority.** What's running low, what's used up, and which accounts need you.
 - **All Usage.** Every account and limit in one place, with resets, your pace, and an optional mark
