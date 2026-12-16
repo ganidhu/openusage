@@ -98,39 +98,84 @@ function Overview({ accounts, history, deviceCount }: { accounts: Account[]; his
 }
 
 // The header's actions live behind one overflow menu instead of a growing row of buttons.
-function HeaderMenu({ onRefresh, onSignOut }: { onRefresh: () => void; onSignOut: () => void }) {
+// The menu leads with the signed-in identity, then the actions; arrows move between the
+// items and Escape or a pick returns focus to the trigger.
+function HeaderMenu({ name, email, onRefresh, onSignOut }: { name?: string; email?: string; onRefresh: () => void; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const items = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
     if (!open) return;
+    items.current[0]?.focus();
     const close = (event: MouseEvent) => {
-      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (!wrap.current?.contains(event.target as Node)) {
+        setOpen(false);
+        trigger.current?.focus();
+      }
     };
     document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", key);
-    };
+    return () => document.removeEventListener("mousedown", close);
   }, [open]);
-  const run = (action: () => void) => () => {
+  const dismiss = (refocus = true) => {
     setOpen(false);
+    if (refocus) trigger.current?.focus();
+  };
+  const run = (action: () => void) => () => {
+    dismiss();
     action();
+  };
+  const onItemKeyDown = (event: React.KeyboardEvent, index: number) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dismiss();
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items.current[(index + 1) % items.current.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items.current[(index - 1 + items.current.length) % items.current.length]?.focus();
+    }
   };
   return (
     <div className="menu-wrap" ref={wrap}>
-      <button className="menu-button" aria-label="More actions" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button
+        className="menu-button"
+        aria-label="More actions"
+        aria-expanded={open}
+        ref={trigger}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") dismiss(false);
+        }}
+      >
         …
       </button>
       {open && (
         <div className="menu-pop" role="menu">
-          <button role="menuitem" onClick={run(onRefresh)}>
+          <div className="menu-identity">
+            <span className="menu-identity-name">{name ?? email ?? "Signed in"}</span>
+            {email && name && <span className="menu-identity-email">{email}</span>}
+          </div>
+          <button
+            role="menuitem"
+            ref={(el) => {
+              items.current[0] = el;
+            }}
+            onKeyDown={(event) => onItemKeyDown(event, 0)}
+            onClick={run(onRefresh)}
+          >
             Refresh
           </button>
-          <button role="menuitem" className="danger" onClick={run(onSignOut)}>
+          <button
+            role="menuitem"
+            className="danger"
+            ref={(el) => {
+              items.current[1] = el;
+            }}
+            onKeyDown={(event) => onItemKeyDown(event, 1)}
+            onClick={run(onSignOut)}
+          >
             Sign out
           </button>
         </div>
@@ -142,7 +187,7 @@ function HeaderMenu({ onRefresh, onSignOut }: { onRefresh: () => void; onSignOut
 const demoMode = new URLSearchParams(window.location.search).has("demo");
 
 export default function App() {
-  const [session, setSession] = useState<Session | null>(demoMode ? { accessToken: "demo", scope: "" } : currentSession());
+  const [session, setSession] = useState<Session | null>(demoMode ? { accessToken: "demo", scope: "", name: "Demo User", email: "demo@tokencentral.app" } : currentSession());
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [devices, setDevices] = useState<Device[]>([]);
   const [history, setHistory] = useState<UsageDayRow[]>([]);
@@ -241,8 +286,9 @@ export default function App() {
           </h1>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <span className="refresh-note">refreshes every minute</span>
           <HeaderMenu
+            name={session.name}
+            email={session.email}
             onRefresh={() => void load(session.accessToken)}
             onSignOut={() => {
               signOut();

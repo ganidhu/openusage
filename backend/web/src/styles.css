@@ -70,6 +70,14 @@
   --space-16: 64px;
 }
 
+:root {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--text-dim);
+  --color-card: #2c2c31;
+  --color-border: var(--panel-border);
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -195,6 +203,10 @@ main { padding: var(--space-8) var(--space-8) var(--space-16); max-width: 1080px
 }
 
 @theme inline {
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--text-dim);
+  --color-card: #2c2c31;
+  --color-border: var(--panel-border);
   --color-chart-line-primary: var(--chart-line-primary);
   --color-chart-line-secondary: var(--chart-line-secondary);
   --color-chart-brush-border: var(--chart-brush-border);
@@ -294,9 +306,39 @@ main { padding: var(--space-8) var(--space-8) var(--space-16); max-width: 1080px
 
 .spend-share { margin-bottom: 24px; }
 .spend-share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
-.measure-toggle { display: inline-flex; background: rgba(255,255,255,0.06); border-radius: 8px; padding: var(--space-1); gap: var(--space-1); }
-.measure-toggle button { border: none; background: transparent; color: inherit; padding: var(--space-1) var(--space-3); border-radius: 6px; font-size: 12px; cursor: pointer; opacity: 0.7; }
-.measure-toggle button.active { background: rgba(255,255,255,0.12); opacity: 1; }
+.glider {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  padding: var(--space-1);
+}
+.glider-highlight {
+  position: absolute;
+  top: var(--space-1);
+  left: 0;
+  height: calc(100% - var(--space-2));
+  border-radius: 999px;
+  background: #2c2c31;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.glider-highlight.ready {
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), width 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.glider button {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s ease-out;
+}
+.glider button:hover { color: var(--text); }
+.glider button.active { color: var(--text); }
 .spend-share-body { display: flex; gap: var(--space-6); align-items: center; }
 .spend-share-chart { flex: 0 0 auto; }
 .spend-share-legend { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -321,7 +363,7 @@ main { padding: var(--space-8) var(--space-8) var(--space-16); max-width: 1080px
 .overview .spend-share { margin-bottom: 0; }
 .overview-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
   gap: var(--space-3);
   align-content: center;
 }
@@ -364,3 +406,26 @@ main { padding: var(--space-8) var(--space-8) var(--space-16); max-width: 1080px
 }
 .menu-pop button:hover { background: rgba(255, 255, 255, 0.07); }
 .menu-pop button.danger { color: var(--red); }
+
+.menu-identity {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--panel-border);
+  margin-bottom: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-identity-name { font-weight: 650; font-size: 13px; }
+.menu-identity-email { color: var(--text-dim); font-size: 11.5px; }
+
+/* The vendored gantt components assume a full shadcn button reset this app
+   doesn't carry: strip the global button chrome inside the gantt, then give
+   the pieces their dark surfaces back by role. */
+.gantt-host fieldset { background: rgba(255, 255, 255, 0.06); border: none; }
+.gantt-host fieldset button { background: transparent; border: none; }
+.gantt-host button.group {
+  background: #1c1c1f;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  color: var(--text);
+}
