@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { beginSignIn, completeSignIn, currentSession, signOut, type Session } from "./auth";
 import { fetchHistory, fetchLatest, type Account, type Device, type UsageDayRow } from "./api";
 import { MetricLineView } from "./components/MetricLineView";
@@ -94,6 +94,48 @@ function Overview({ accounts, history, deviceCount }: { accounts: Account[]; his
         ))}
       </div>
     </section>
+  );
+}
+
+// The header's actions live behind one overflow menu instead of a growing row of buttons.
+function HeaderMenu({ onRefresh, onSignOut }: { onRefresh: () => void; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent) => {
+      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  const run = (action: () => void) => () => {
+    setOpen(false);
+    action();
+  };
+  return (
+    <div className="menu-wrap" ref={wrap}>
+      <button className="menu-button" aria-label="More actions" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        …
+      </button>
+      {open && (
+        <div className="menu-pop" role="menu">
+          <button role="menuitem" onClick={run(onRefresh)}>
+            Refresh
+          </button>
+          <button role="menuitem" className="danger" onClick={run(onSignOut)}>
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -200,15 +242,13 @@ export default function App() {
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <span className="refresh-note">refreshes every minute</span>
-          <button onClick={() => void load(session.accessToken)}>Refresh</button>
-          <button
-            onClick={() => {
+          <HeaderMenu
+            onRefresh={() => void load(session.accessToken)}
+            onSignOut={() => {
               signOut();
               setSession(null);
             }}
-          >
-            Sign out
-          </button>
+          />
         </div>
       </header>
       <main>

@@ -336,3 +336,31 @@ main { padding: var(--space-8) var(--space-8) var(--space-16); max-width: 1080px
 @media (max-width: 900px) {
   .overview { grid-template-columns: 1fr; }
 }
+
+/* Header overflow menu */
+.menu-wrap { position: relative; }
+.menu-button { padding: var(--space-2) var(--space-3); letter-spacing: 1px; font-weight: 700; }
+.menu-pop {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 140px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 30;
+}
+.menu-pop button {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+  width: 100%;
+}
+.menu-pop button:hover { background: rgba(255, 255, 255, 0.07); }
+.menu-pop button.danger { color: var(--red); }
