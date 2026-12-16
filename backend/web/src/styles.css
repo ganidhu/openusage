@@ -106,7 +106,7 @@ button.primary:hover { filter: brightness(1.1); }
 .signin h2 { font-size: 22px; margin: 0; }
 .signin p { color: var(--text-dim); margin: 0; max-width: 380px; line-height: 1.5; }
 
-main { padding: 20px 24px 48px; max-width: 1400px; margin: 0 auto; }
+main { padding: 28px 32px 64px; max-width: 1080px; margin: 0 auto; }
 
 .error-banner {
   background: #3a1c1c;
@@ -122,20 +122,20 @@ main { padding: 20px 24px 48px; max-width: 1400px; margin: 0 auto; }
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: var(--text-dim);
-  margin: 26px 0 10px;
+  margin: 36px 0 12px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 
 .card {
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 16px 18px;
 }
 
 .card .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
@@ -303,7 +303,7 @@ main { padding: 20px 24px 48px; max-width: 1400px; margin: 0 auto; }
   border: 1px solid var(--panel-border);
   border-radius: 12px;
   padding: 18px 20px;
-  margin: 20px 0 8px;
+  margin: 8px 0 12px;
 }
 .overview .spend-share { margin-bottom: 0; }
 .overview-kpis {
